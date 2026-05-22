@@ -1,0 +1,17 @@
+{
+  "artifactPath": "docs/brainstorms/soupbintcp-set-client.md",
+  "round": 1,
+  "status": "complete",
+  "analysis": "Approach B confirmed: shared SoupBinTCPClient base class with GlimpseAgent + MdfAgent. Design checklist verification complete. Ready to write requirements doc.",
+  "openQuestions": [],
+  "history": [
+    {
+      "round": 1,
+      "analysis": "User building SoupBinTCP client for SET exchange. Scope: Glimpse snapshot + ITCH MDF real-time feed → NATS. Key constraints from AGENTS.md: zero alloc hot path, Span/Memory, ArrayPool, Channel. Premises confirmed: socket framing, configurable NATS subject={stream}.{msgType}, startup Glimpse→MDF, reconnect MDF→Glimpse fallback, K8s env vars.\n\nThree architecture approaches identified. Two fit the premises. Need to present and get user choice.",
+      "questions": [
+        "Which architecture approach? A) Single worker with internal dispatch — simpler, fewer moving parts. B) Subagent-style: GlimpseAgent + MDFAgent as separate services — cleaner isolation, parallel connections possible later."
+      ],
+      "userResponses": []
+    }
+  ]
+}
