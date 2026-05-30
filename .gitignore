@@ -3,3 +3,9 @@
 ################################################################################
 
 /.vs
+/src/MarketDataFeed/bin
+/src/MarketDataFeed/obj
+/test/MarketDataFeed.Benchmarks/bin
+/test/MarketDataFeed.Benchmarks/obj
+/test/MarketDataFeed.Tests/bin
+/BenchmarkDotNet.Artifacts
