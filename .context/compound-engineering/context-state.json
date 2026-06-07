@@ -1,0 +1,54 @@
+{
+  "currentStage": "04-review",
+  "nextStage": "05-learn",
+  "contextHealth": "good",
+  "latestHandoffPath": ".context\\compound-engineering\\handoffs\\latest.md",
+  "latestDatedHandoffPath": ".context\\compound-engineering\\handoffs\\2026-06-03T17-18-14-898Z-04-review-to-05-learn.md",
+  "activeFiles": [
+    "src/MarketDataFeed/Mdf/MdfClient.cs",
+    "src/MarketDataFeed/TcpConnection.cs",
+    "src/MarketDataFeed/ItchMessageType.cs",
+    "src/MarketDataFeed/Publishing/NatsPublisher.cs",
+    "src/MarketDataFeed/SoupBinTCP/SoupBinTcpLogin.cs"
+  ],
+  "verification": "dotnet test test/MarketDataFeed.Tests → 82/82 passed",
+  "artifacts": {},
+  "currentTruth": [
+    "All 82 tests pass after autofixes",
+    "MdfClient buffer compaction: in-place CopyTo, no new SharedBuffer alloc — AGENTS.md §3 compliant",
+    "TcpConnection: ObjectDisposedException catch added for concurrent shutdown race",
+    "ItchMessageType namespace fixed: FastTradeAPI→FastTrade.MarketDataFeed",
+    "NatsPublisher: removed empty try-finally in cleanup",
+    "Remaining known violations not autofixed: SoupBinTcpLogin and GlimpseClient still use SharedBuffer (cold path, AGENTS.md §4)",
+    "Missing client heartbeat timer in MdfClient (plan requirement)"
+  ],
+  "invalidatedAssumptions": [
+    "Namespace mismatch was in production and test code, not just test code"
+  ],
+  "openDecisions": [
+    "Refactor SoupBinTcpLogin and GlimpseClient to use byte[] instead of SharedBuffer (AGENTS.md §4)?",
+    "Implement client heartbeat timer in MdfClient (plan requirement)?"
+  ],
+  "recentlyAccessedFiles": [
+    "src/MarketDataFeed/Mdf/MdfClient.cs",
+    "src/MarketDataFeed/SoupBinTCP/SoupBinTcpLogin.cs",
+    "src/MarketDataFeed/Glimpse/GlimpseClient.cs",
+    "src/MarketDataFeed/SharedBuffer.cs",
+    "src/MarketDataFeed/Publishing/NatsPublisher.cs",
+    "src/MarketDataFeed/TcpConnection.cs",
+    "src/MarketDataFeed/ItchMessageType.cs",
+    "src/MarketDataFeed/SoupBinTCP/PacketReader.cs",
+    "src/MarketDataFeed/Publishing/PayloadMessage.cs",
+    "src/MarketDataFeed/MarketDataFeedService.cs"
+  ],
+  "compressionRisk": [
+    "Cold path SharedBuffer violations need separate solution artifact if fixed"
+  ],
+  "activeRules": [
+    "AGENTS.md §4: cold path uses byte[], not SharedBuffer",
+    "AGENTS.md §3: no CopyTo in hot path except final API boundary",
+    "AGENTS.md §5: dotnet-coverage after test changes"
+  ],
+  "recommendNewSession": false,
+  "updatedAt": "2026-06-03T17:18:14.899Z"
+}
