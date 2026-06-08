@@ -2,7 +2,7 @@
 
 ## Requirements
 
-A .NET 10 background service that:
+A golang background service that:
 
 1. Connects to SET (Stock Exchange of Thailand) ITCH market data servers via SoupBinTCP protocol
 2. Fetches a full order-book snapshot from the Glimpse server (snapshot endpoint)
@@ -10,14 +10,6 @@ A .NET 10 background service that:
 4. Parses SoupBinTCP framing, extracts each ITCH message payload, and publishes each to NATS JetStream on a subject derived from the ITCH message type byte
 5. Zero-alloc hot path — no per-message heap allocations during TCP read processing
 6. On disconnect: retry MDF with last known sequence. If MDF fails, re-run Glimpse snapshot, then retry MDF from fresh sequence. Each server type has a primary endpoint and DR failover endpoints attempted in order.
-
-## Project layout
-
-```
-/src/MarketDataFeed/        — implementation
-/test/MarketDataFeed.Tests/     — unit tests (xunit)
-/test/MarketDataFeed.Benchmarks/ — benchmarks (BenchmarkDotNet)
-```
 
 ---
 
@@ -101,32 +93,64 @@ Parse: take bytes [1..21), trim trailing spaces (0x20), parse as `long`.
 
 ## ITCH message types
 
-The ITCH message type is the first byte of the payload inside a SoupBinTCP `'S'` packet. The client does not parse message bodies beyond this byte.
+Type byte is first byte of SoupBinTCP `'S'` payload. Client does not parse beyond type byte. Subject: `{stream}.{suffix}` where `stream` = `NATS_STREAM` env var (default `itch-marketdata`).
 
-| Type | Byte | Subject suffix | Glimpse | MDF |
-|------|------|---------------|---------|-----|
-| T | 0x54 | `.T` | yes | yes |
-| R | 0x52 | `.R` | yes | yes |
-| e | 0x65 | `.e` | yes | yes |
-| m | 0x6D | `.m` | yes | yes |
-| M | 0x4D | `.M` | yes | yes |
-| L | 0x4C | `.L` | yes | yes |
-| k | 0x6B | `.k` | yes | yes |
-| S | 0x53 | `.S` | | yes |
-| O | 0x4F | `.O` | | yes |
-| l | 0x6C | `.l` | | yes |
-| b | 0x62 | `.b` | yes | yes |
-| Z | 0x5A | `.Z` | | yes |
-| i | 0x69 | `.i` | | yes |
-| I | 0x49 | `.I` | yes | yes |
-| f | 0x66 | `.f` | yes | yes |
-| J | 0x4A | `.J` | yes | yes |
-| g | 0x67 | `.g` | yes | yes |
-| Q | 0x51 | `.Q` | yes | yes |
-| h | 0x68 | `.h` | yes | yes |
-| G | 0x47 | `.G` | yes (snapshot marker) | |
+| Type | Byte | Subject suffix | Glimpse | MDF | Description |
+|------|------|---------------|---------|-----|-------------|
+| T | 0x54 | `.T` | yes | yes | Seconds (time) |
+| R | 0x52 | `.R` | yes | yes | Order Book Directory |
+| e | 0x65 | `.e` | yes | yes | Exchange Directory |
+| m | 0x6D | `.m` | yes | yes | Market Directory |
+| M | 0x4D | `.M` | yes | yes | Combo Leg Directory |
+| L | 0x4C | `.L` | yes | yes | Tick Size Table |
+| k | 0x6B | `.k` | yes | yes | Price Limit |
+| S | 0x53 | `.S` | | yes | System Event |
+| O | 0x4F | `.O` | | yes | Order Book State |
+| l | 0x6C | `.l` | | yes | Halt Info |
+| b | 0x62 | `.b` | yes | yes | Market By Price |
+| Z | 0x5A | `.Z` | | yes | Equilibrium Price |
+| i | 0x69 | `.i` | | yes | Trade Ticker |
+| I | 0x49 | `.I` | yes | yes | Trade Statistics |
+| f | 0x66 | `.f` | yes | yes | iNAV |
+| J | 0x4A | `.J` | yes | yes | Index Price |
+| g | 0x67 | `.g` | yes | yes | Market Statistic |
+| Q | 0x51 | `.Q` | yes | yes | Reference Price |
+| h | 0x68 | `.h` | yes | yes | Open Interest |
+| G | 0x47 | `.G` | yes (snapshot marker) | | End of Snapshot |
 
-Subject: `{stream}.{suffix}` where `stream` is configurable (default `itch-marketdata`). Unknown type bytes: log and drop.
+Unknown type bytes: log warning, drop.
+
+---
+
+## Config (environment variables)
+
+Endpoint lists: first = primary, subsequent = DR failover tried in order.
+
+| Variable | Default | Required | Description |
+|----------|---------|----------|-------------|
+| `GLIMPSE_ENDPOINTS` | — | Yes | Comma-separated `host:port` — primary, DR1, DR2, ... |
+| `GLIMPSE_USER` | — | Yes | Glimpse username |
+| `GLIMPSE_PASS` | — | Yes | Glimpse password |
+| `MDF_ENDPOINTS` | — | Yes | Comma-separated `host:port` — primary, DR1, DR2, ... |
+| `MDF_USER` | — | Yes | MDF username |
+| `MDF_PASS` | — | Yes | MDF password |
+| `NATS_URL` | `nats://localhost:4222` | No | NATS server URL |
+| `NATS_STREAM` | `itch-marketdata` | No | NATS subject prefix |
+| `RECONNECT_DELAY_MS` | 5000 | No | Delay before retrying glimpse after all endpoints fail |
+| `SOCKET_BUFFER_SIZE` | 4194304 (4 MB) | No | OS socket receive buffer size |
+| `PACKET_BUFFER_SIZE` | 65536 | No | Per-rental ArrayPool buffer size for packet processing |
+
+---
+
+## Reconnection and failover
+
+Loop until cancellation or MDF connects successfully:
+
+1. **Glimpse (snapshot):** Walk `GLIMPSE_ENDPOINTS` in order. First success → get sequence number. All fail → wait `RECONNECT_DELAY_MS`, retry from step 1.
+2. **Glimpse returns seq=1 (no data):** Retry glimpse immediately (no delay).
+3. **MDF:** Walk `MDF_ENDPOINTS` in order with seq from glimpse. First success → worker returns (streaming starts). Each failure advances `seq` was at failure (may have advanced past startSeq).
+4. **All MDF endpoints fail:** Reset seq=0, loop back to step 1 (re-glimpse).
+
 
 ---
 
@@ -146,17 +170,6 @@ Endpoint lists are ordered: first entry is primary, subsequent entries are DR fa
 | `NATS_STREAM` | `itch-marketdata` | No | NATS subject prefix |
 | `RECONNECT_DELAY_MS` | 5000 | No | Delay between reconnect attempts |
 | `SOCKET_BUFFER_SIZE` | 65536 | No | TCP receive buffer size |
-
----
-
-## Reconnection and failover
-
-1. **Startup:** connect to Glimpse primary. If it fails, try each DR in order. All fail → throw.
-2. **After snapshot:** connect to MDF primary with the snapshot's last sequence number. If it fails, try each DR in order.
-3. **On MDF disconnect:** immediately retry MDF endpoints in order with last known sequence number.
-4. **If all MDF endpoints fail:** re-run Glimpse snapshot (iterate endpoints in order) for a fresh sequence, then retry MDF from primary.
-5. **If Glimpse also fails:** wait `RECONNECT_DELAY_MS`, retry full cycle (Glimpse → MDF).
-6. **Cancellation:** exit cleanly at any point.
 
 ---
 

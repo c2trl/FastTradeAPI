@@ -1,0 +1,16 @@
+{
+  "planPath": "docs/plans/marketdatafeed-implementation.md",
+  "completedUnits": [
+    "Unit 1: SoupBinTCP packet types and framing",
+    "Unit 2: TCP connection manager with failover",
+    "Unit 3: Generic SoupBinTCP client",
+    "Unit 4: Glimpse snapshot wrapper",
+    "Unit 5: MDF real-time wrapper",
+    "Unit 6: ITCH dispatcher + NATS publisher",
+    "Unit 7: Orchestrator (reconnect loop)",
+    "Unit 8: Configuration + entry point",
+    "Unit 9: Zero-alloc benchmarks"
+  ],
+  "updatedAt": "2026-06-07T03:50:32.546Z",
+  "status": "active"
+}
