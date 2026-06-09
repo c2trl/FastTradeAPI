@@ -1,0 +1,117 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 8 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore /p:UseSharedCompilation=false /p:BuildInParallel=false /m:1 /p:Deterministic=true /p:Optimize=true /p:IntermediateOutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0\obj\Release\net10.0/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0\bin\Release\net10.0/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0
+// command took 1.38 sec and exited with 0
+// start dotnet  build -c Release --no-restore /p:UseSharedCompilation=false /p:BuildInParallel=false /m:1 /p:Deterministic=true /p:Optimize=true /p:IntermediateOutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0\obj\Release\net10.0/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0\bin\Release\net10.0/" --output "D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0\bin\Release\net10.0/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0
+// command took 7.51 sec and exited with 0
+// ***** Done, took 00:00:08 (8.96 sec)   *****
+// Found 8 benchmarks:
+//   ChannelWriteBench.TryWrite_Empty: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=1]
+//   ChannelWriteBench.WriteAsync_Empty: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=1]
+//   ChannelWriteBench.TryWrite_Full: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=1]
+//   ChannelWriteBench.WriteAsync_WithConsumer: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=1]
+//   ChannelWriteBench.TryWrite_Empty: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=128]
+//   ChannelWriteBench.WriteAsync_Empty: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=128]
+//   ChannelWriteBench.TryWrite_Full: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=128]
+//   ChannelWriteBench.WriteAsync_WithConsumer: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=128]
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.TryWrite_Empty: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3) [Capacity=1]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet ad279192-0aa0-4889-a387-48384c1f32c0.dll --anonymousPipes 1368 1372 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.TryWrite_Empty(Capacity: 1)" --job ShortRun --benchmarkId 0 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\ad279192-0aa0-4889-a387-48384c1f32c0\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 186100.00 ns, 186.1000 us/op
+WorkloadJitting  1: 1 op, 178700.00 ns, 178.7000 us/op
+
+OverheadJitting  2: 16 op, 145200.00 ns, 9.0750 us/op
+WorkloadJitting  2: 16 op, 154000.00 ns, 9.6250 us/op
+
+WorkloadPilot    1: 16 op, 1000.00 ns, 62.5000 ns/op
+WorkloadPilot    2: 32 op, 1200.00 ns, 37.5000 ns/op
+WorkloadPilot    3: 64 op, 1500.00 ns, 23.4375 ns/op
+WorkloadPilot    4: 128 op, 2400.00 ns, 18.7500 ns/op
+WorkloadPilot    5: 256 op, 4300.00 ns, 16.7969 ns/op
+WorkloadPilot    6: 512 op, 8100.00 ns, 15.8203 ns/op
+WorkloadPilot    7: 1024 op, 16000.00 ns, 15.6250 ns/op
+WorkloadPilot    8: 2048 op, 30800.00 ns, 15.0391 ns/op
+WorkloadPilot    9: 4096 op, 60900.00 ns, 14.8682 ns/op
+WorkloadPilot   10: 8192 op, 121700.00 ns, 14.8560 ns/op
+WorkloadPilot   11: 16384 op, 242600.00 ns, 14.8071 ns/op
+WorkloadPilot   12: 32768 op, 484300.00 ns, 14.7797 ns/op
+WorkloadPilot   13: 65536 op, 1004000.00 ns, 15.3198 ns/op
+WorkloadPilot   14: 131072 op, 1946600.00 ns, 14.8514 ns/op
+WorkloadPilot   15: 262144 op, 3899000.00 ns, 14.8735 ns/op
+WorkloadPilot   16: 524288 op, 7923300.00 ns, 15.1125 ns/op
+WorkloadPilot   17: 1048576 op, 15376600.00 ns, 14.6643 ns/op
+WorkloadPilot   18: 2097152 op, 30867800.00 ns, 14.7189 ns/op
+WorkloadPilot   19: 4194304 op, 62266500.00 ns, 14.8455 ns/op
+WorkloadPilot   20: 8388608 op, 122096700.00 ns, 14.5551 ns/op
+WorkloadPilot   21: 16777216 op, 229691000.00 ns, 13.6907 ns/op
+WorkloadPilot   22: 33554432 op, 459832200.00 ns, 13.7041 ns/op
+WorkloadPilot   23: 67108864 op, 923317500.00 ns, 13.7585 ns/op
+
+OverheadWarmup   1: 67108864 op, 122028100.00 ns, 1.8184 ns/op
+OverheadWarmup   2: 67108864 op, 117209900.00 ns, 1.7466 ns/op
+OverheadWarmup   3: 67108864 op, 95565800.00 ns, 1.4240 ns/op
+OverheadWarmup   4: 67108864 op, 97420900.00 ns, 1.4517 ns/op
+OverheadWarmup   5: 67108864 op, 95820800.00 ns, 1.4278 ns/op
+OverheadWarmup   6: 67108864 op, 95349200.00 ns, 1.4208 ns/op
+OverheadWarmup   7: 67108864 op, 95779400.00 ns, 1.4272 ns/op
+OverheadWarmup   8: 67108864 op, 95926300.00 ns, 1.4294 ns/op
+OverheadWarmup   9: 67108864 op, 95847900.00 ns, 1.4282 ns/op
+
+OverheadActual   1: 67108864 op, 95717900.00 ns, 1.4263 ns/op
+OverheadActual   2: 67108864 op, 96024300.00 ns, 1.4309 ns/op
+OverheadActual   3: 67108864 op, 96180000.00 ns, 1.4332 ns/op
+OverheadActual   4: 67108864 op, 95771400.00 ns, 1.4271 ns/op
+OverheadActual   5: 67108864 op, 95660700.00 ns, 1.4255 ns/op
+OverheadActual   6: 67108864 op, 95636900.00 ns, 1.4251 ns/op
+OverheadActual   7: 67108864 op, 95824200.00 ns, 1.4279 ns/op
+OverheadActual   8: 67108864 op, 96104200.00 ns, 1.4321 ns/op
+OverheadActual   9: 67108864 op, 96273800.00 ns, 1.4346 ns/op
+OverheadActual  10: 67108864 op, 96675400.00 ns, 1.4406 ns/op
+OverheadActual  11: 67108864 op, 96051900.00 ns, 1.4313 ns/op
+OverheadActual  12: 67108864 op, 95949500.00 ns, 1.4298 ns/op
+OverheadActual  13: 67108864 op, 96021700.00 ns, 1.4308 ns/op
+OverheadActual  14: 67108864 op, 96094400.00 ns, 1.4319 ns/op
+OverheadActual  15: 67108864 op, 95585500.00 ns, 1.4243 ns/op
+
+WorkloadWarmup   1: 67108864 op, 915185700.00 ns, 13.6373 ns/op
+WorkloadWarmup   2: 67108864 op, 917629700.00 ns, 13.6737 ns/op
+WorkloadWarmup   3: 67108864 op, 917823300.00 ns, 13.6766 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 67108864 op, 915088400.00 ns, 13.6359 ns/op
+WorkloadActual   2: 67108864 op, 920473500.00 ns, 13.7161 ns/op
+WorkloadActual   3: 67108864 op, 916265800.00 ns, 13.6534 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 67108864 op, 819066700.00 ns, 12.2050 ns/op
+WorkloadResult   2: 67108864 op, 824451800.00 ns, 12.2853 ns/op
+WorkloadResult   3: 67108864 op, 820244100.00 ns, 12.2226 ns/op
+// GC:  0 0 0 64 67108864
+// Threading:  0 0 67108864
+
+// AfterAll
+// Benchmark Process 2912 has exited with code 0.
+
+Mean = 12.238 ns, StdErr = 0.024 ns (0.20%), N = 3, StdDev = 0.042 ns
+Min = 12.205 ns, Q1 = 12.214 ns, Median = 12.223 ns, Q3 = 12.254 ns, Max = 12.285 ns
+IQR = 0.040 ns, LowerFence = 12.154 ns, UpperFence = 12.314 ns
+ConfidenceInterval = [11.468 ns; 13.007 ns] (CI 99.9%), Margin = 0.770 ns (6.29% of Mean)
+Skewness = 0.31, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 7 (87.5%) benchmark(s) to run. Estimated finish 2026-05-28 22:11 (0h 1m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High p

@@ -55,6 +55,10 @@
             "Microsoft.Extensions.Hosting": {
               "target": "Package",
               "version": "[10.0.8, )"
+            },
+            "NATS.Net": {
+              "target": "Package",
+              "version": "[2.8.1, )"
             }
           },
           "imports": [

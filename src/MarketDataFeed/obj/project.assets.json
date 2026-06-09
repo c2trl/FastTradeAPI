@@ -579,6 +579,188 @@
           "buildTransitive/net8.0/_._": {}
         }
       },
+      "NATS.Client.Abstractions/2.8.1": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/NATS.Client.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.Abstractions.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Client.Core/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "6.0.1",
+          "Microsoft.Extensions.Primitives": "6.0.0",
+          "NATS.Client.Abstractions": "2.8.1",
+          "NATS.NKeys": "1.0.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Client.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Client.Hosting/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Hosting.Abstractions": "8.0.0",
+          "NATS.Client.Core": "2.8.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Client.Hosting.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.Hosting.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Client.JetStream/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "NATS.Client.Core": "2.8.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Client.JetStream.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.JetStream.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Client.KeyValueStore/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "NATS.Client.JetStream": "2.8.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Client.KeyValueStore.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.KeyValueStore.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Client.ObjectStore/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "NATS.Client.JetStream": "2.8.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Client.ObjectStore.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.ObjectStore.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Client.Serializers.Json/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "NATS.Client.Abstractions": "2.8.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Client.Serializers.Json.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.Serializers.Json.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Client.Services/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "NATS.Client.Core": "2.8.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Client.Services.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.Services.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Client.Simplified/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "NATS.Client.Core": "2.8.1",
+          "NATS.Client.Serializers.Json": "2.8.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Client.Simplified.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Client.Simplified.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.Net/2.8.1": {
+        "type": "package",
+        "dependencies": {
+          "NATS.Client.Core": "2.8.1",
+          "NATS.Client.Hosting": "2.8.1",
+          "NATS.Client.JetStream": "2.8.1",
+          "NATS.Client.KeyValueStore": "2.8.1",
+          "NATS.Client.ObjectStore": "2.8.1",
+          "NATS.Client.Serializers.Json": "2.8.1",
+          "NATS.Client.Services": "2.8.1",
+          "NATS.Client.Simplified": "2.8.1"
+        },
+        "compile": {
+          "lib/net8.0/NATS.Net.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/NATS.Net.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NATS.NKeys/1.0.1": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/NATS.NKeys.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/NATS.NKeys.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "System.Diagnostics.EventLog/10.0.8": {
         "type": "package",
         "compile": {
@@ -1473,6 +1655,246 @@
         "useSharedDesignerContext.txt"
       ]
     },
+    "NATS.Client.Abstractions/2.8.1": {
+      "sha512": "qv7lWSuvA20eXAbDWJQOt2ty0iWx51C5Xuhchhw/UbLTYRnq+H/72+qY8oCWL88SBtFpCh2MJzuoTj2TJIcXpQ==",
+      "type": "package",
+      "path": "nats.client.abstractions/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.Abstractions.dll",
+        "lib/net6.0/NATS.Client.Abstractions.xml",
+        "lib/net8.0/NATS.Client.Abstractions.dll",
+        "lib/net8.0/NATS.Client.Abstractions.xml",
+        "lib/netstandard2.0/NATS.Client.Abstractions.dll",
+        "lib/netstandard2.0/NATS.Client.Abstractions.xml",
+        "lib/netstandard2.1/NATS.Client.Abstractions.dll",
+        "lib/netstandard2.1/NATS.Client.Abstractions.xml",
+        "nats.client.abstractions.2.8.1.nupkg.sha512",
+        "nats.client.abstractions.nuspec"
+      ]
+    },
+    "NATS.Client.Core/2.8.1": {
+      "sha512": "fc44t5fzD5RxPY0ych+MD/7Hz4aSKRiHIB/5maBnJWt2XGTHtvnEbnfuJooGrca01vE/aMmNz81DkZBxfg57rg==",
+      "type": "package",
+      "path": "nats.client.core/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.Core.dll",
+        "lib/net6.0/NATS.Client.Core.xml",
+        "lib/net8.0/NATS.Client.Core.dll",
+        "lib/net8.0/NATS.Client.Core.xml",
+        "lib/netstandard2.0/NATS.Client.Core.dll",
+        "lib/netstandard2.0/NATS.Client.Core.xml",
+        "lib/netstandard2.1/NATS.Client.Core.dll",
+        "lib/netstandard2.1/NATS.Client.Core.xml",
+        "nats.client.core.2.8.1.nupkg.sha512",
+        "nats.client.core.nuspec"
+      ]
+    },
+    "NATS.Client.Hosting/2.8.1": {
+      "sha512": "d1UUA0F+YCmw4Eo9VIcUp1gbl1eSubfvVAWLz9inlnOHXav2wdf79YpTdr2OZuyzpl5vdpNPR+BWalwnCA1uqw==",
+      "type": "package",
+      "path": "nats.client.hosting/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.Hosting.dll",
+        "lib/net6.0/NATS.Client.Hosting.xml",
+        "lib/net8.0/NATS.Client.Hosting.dll",
+        "lib/net8.0/NATS.Client.Hosting.xml",
+        "lib/netstandard2.0/NATS.Client.Hosting.dll",
+        "lib/netstandard2.0/NATS.Client.Hosting.xml",
+        "lib/netstandard2.1/NATS.Client.Hosting.dll",
+        "lib/netstandard2.1/NATS.Client.Hosting.xml",
+        "nats.client.hosting.2.8.1.nupkg.sha512",
+        "nats.client.hosting.nuspec"
+      ]
+    },
+    "NATS.Client.JetStream/2.8.1": {
+      "sha512": "gTE0RO4OCpkVHRTolDGq0hOgG0h8vk3zMmr5rtMVbbJyUAjDTcnisUSFgx7+iffe5+3QN110sx4DwDrg1+JslA==",
+      "type": "package",
+      "path": "nats.client.jetstream/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.JetStream.dll",
+        "lib/net6.0/NATS.Client.JetStream.xml",
+        "lib/net8.0/NATS.Client.JetStream.dll",
+        "lib/net8.0/NATS.Client.JetStream.xml",
+        "lib/netstandard2.0/NATS.Client.JetStream.dll",
+        "lib/netstandard2.0/NATS.Client.JetStream.xml",
+        "lib/netstandard2.1/NATS.Client.JetStream.dll",
+        "lib/netstandard2.1/NATS.Client.JetStream.xml",
+        "nats.client.jetstream.2.8.1.nupkg.sha512",
+        "nats.client.jetstream.nuspec"
+      ]
+    },
+    "NATS.Client.KeyValueStore/2.8.1": {
+      "sha512": "goDoH7WkWaahoroq8f4h8GiU4ukY8I9RBjvZTOYCmrDoAckZMEZl9JTMQ9LrrmgPSFIwYp3idVqXLgozWRMf3A==",
+      "type": "package",
+      "path": "nats.client.keyvaluestore/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.KeyValueStore.dll",
+        "lib/net6.0/NATS.Client.KeyValueStore.xml",
+        "lib/net8.0/NATS.Client.KeyValueStore.dll",
+        "lib/net8.0/NATS.Client.KeyValueStore.xml",
+        "lib/netstandard2.0/NATS.Client.KeyValueStore.dll",
+        "lib/netstandard2.0/NATS.Client.KeyValueStore.xml",
+        "lib/netstandard2.1/NATS.Client.KeyValueStore.dll",
+        "lib/netstandard2.1/NATS.Client.KeyValueStore.xml",
+        "nats.client.keyvaluestore.2.8.1.nupkg.sha512",
+        "nats.client.keyvaluestore.nuspec"
+      ]
+    },
+    "NATS.Client.ObjectStore/2.8.1": {
+      "sha512": "WDb+V7eXaxQJ7PdKnQuRlDPV+UiqVw+m/Gsa4j1TnoIsquZiQeLB5o44CJ3cUxwZ69xM4fM7T2vssDyjWv2LSw==",
+      "type": "package",
+      "path": "nats.client.objectstore/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.ObjectStore.dll",
+        "lib/net6.0/NATS.Client.ObjectStore.xml",
+        "lib/net8.0/NATS.Client.ObjectStore.dll",
+        "lib/net8.0/NATS.Client.ObjectStore.xml",
+        "lib/netstandard2.0/NATS.Client.ObjectStore.dll",
+        "lib/netstandard2.0/NATS.Client.ObjectStore.xml",
+        "lib/netstandard2.1/NATS.Client.ObjectStore.dll",
+        "lib/netstandard2.1/NATS.Client.ObjectStore.xml",
+        "nats.client.objectstore.2.8.1.nupkg.sha512",
+        "nats.client.objectstore.nuspec"
+      ]
+    },
+    "NATS.Client.Serializers.Json/2.8.1": {
+      "sha512": "dFjv4PdKAfQ15tV+OvRsTRfxr5wMMtGPExY9P5ZCSQKRK8MYVhygzbVP1x5zxSwmuL3qkkgUtTOyUHa2lkpIow==",
+      "type": "package",
+      "path": "nats.client.serializers.json/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.Serializers.Json.dll",
+        "lib/net6.0/NATS.Client.Serializers.Json.xml",
+        "lib/net8.0/NATS.Client.Serializers.Json.dll",
+        "lib/net8.0/NATS.Client.Serializers.Json.xml",
+        "lib/netstandard2.0/NATS.Client.Serializers.Json.dll",
+        "lib/netstandard2.0/NATS.Client.Serializers.Json.xml",
+        "lib/netstandard2.1/NATS.Client.Serializers.Json.dll",
+        "lib/netstandard2.1/NATS.Client.Serializers.Json.xml",
+        "nats.client.serializers.json.2.8.1.nupkg.sha512",
+        "nats.client.serializers.json.nuspec"
+      ]
+    },
+    "NATS.Client.Services/2.8.1": {
+      "sha512": "DotlEB8ieBh90GXTuX6oCh4jVQ88R7PPFMIRr7kadXo/+PqwZDZZHGJQpZkEDDXF4muBUfKeB/PlvTDpYBxmfg==",
+      "type": "package",
+      "path": "nats.client.services/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.Services.dll",
+        "lib/net6.0/NATS.Client.Services.xml",
+        "lib/net8.0/NATS.Client.Services.dll",
+        "lib/net8.0/NATS.Client.Services.xml",
+        "lib/netstandard2.0/NATS.Client.Services.dll",
+        "lib/netstandard2.0/NATS.Client.Services.xml",
+        "lib/netstandard2.1/NATS.Client.Services.dll",
+        "lib/netstandard2.1/NATS.Client.Services.xml",
+        "nats.client.services.2.8.1.nupkg.sha512",
+        "nats.client.services.nuspec"
+      ]
+    },
+    "NATS.Client.Simplified/2.8.1": {
+      "sha512": "fWunWuQvrO3/PKFZQNh7IllO85uLbYecJHoCxB22JlhzV6U7j/viWb/gz63LmWCxcA6c4xG5E7BPyrWXOn6Z8w==",
+      "type": "package",
+      "path": "nats.client.simplified/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Client.Simplified.dll",
+        "lib/net6.0/NATS.Client.Simplified.xml",
+        "lib/net8.0/NATS.Client.Simplified.dll",
+        "lib/net8.0/NATS.Client.Simplified.xml",
+        "lib/netstandard2.0/NATS.Client.Simplified.dll",
+        "lib/netstandard2.0/NATS.Client.Simplified.xml",
+        "lib/netstandard2.1/NATS.Client.Simplified.dll",
+        "lib/netstandard2.1/NATS.Client.Simplified.xml",
+        "nats.client.simplified.2.8.1.nupkg.sha512",
+        "nats.client.simplified.nuspec"
+      ]
+    },
+    "NATS.Net/2.8.1": {
+      "sha512": "1csvHQ744J/FXhdik3K/l78B6DiZPi6EM5sQfbBt8YImYF518Nq4CI6lPwSAnEUXmuj//LFhQkrxm/RiG2OW4g==",
+      "type": "package",
+      "path": "nats.net/2.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net6.0/NATS.Net.dll",
+        "lib/net6.0/NATS.Net.xml",
+        "lib/net8.0/NATS.Net.dll",
+        "lib/net8.0/NATS.Net.xml",
+        "lib/netstandard2.0/NATS.Net.dll",
+        "lib/netstandard2.0/NATS.Net.xml",
+        "lib/netstandard2.1/NATS.Net.dll",
+        "lib/netstandard2.1/NATS.Net.xml",
+        "nats.net.2.8.1.nupkg.sha512",
+        "nats.net.nuspec"
+      ]
+    },
+    "NATS.NKeys/1.0.1": {
+      "sha512": "xtURX0fexmMd10noG3Uc8gFgwaH7QLQxxgdaVoQKFo0+8a4blwe8vPGgY2S5pzeVYcRXyjlIoA4AR4JgtThyjQ==",
+      "type": "package",
+      "path": "nats.nkeys/1.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE",
+        "README.md",
+        "lib/net10.0/NATS.NKeys.dll",
+        "lib/net10.0/NATS.NKeys.xml",
+        "lib/net8.0/NATS.NKeys.dll",
+        "lib/net8.0/NATS.NKeys.xml",
+        "lib/netstandard2.0/NATS.NKeys.dll",
+        "lib/netstandard2.0/NATS.NKeys.xml",
+        "nats.nkeys.1.0.1.nupkg.sha512",
+        "nats.nkeys.nuspec"
+      ]
+    },
     "System.Diagnostics.EventLog/10.0.8": {
       "sha512": "+Ro7WgIom+BDNH+YhTuZKL6QJ0ctfOpTyfUG/h3aU5KwXt3OaNf0wYWrTvoBUj+34Dy5V8dN9yCco1hAJQ4txw==",
       "type": "package",
@@ -1514,7 +1936,8 @@
   },
   "projectFileDependencyGroups": {
     "net10.0": [
-      "Microsoft.Extensions.Hosting >= 10.0.8"
+      "Microsoft.Extensions.Hosting >= 10.0.8",
+      "NATS.Net >= 2.8.1"
     ]
   },
   "packageFolders": {
@@ -1572,6 +1995,10 @@
           "Microsoft.Extensions.Hosting": {
             "target": "Package",
             "version": "[10.0.8, )"
+          },
+          "NATS.Net": {
+            "target": "Package",
+            "version": "[2.8.1, )"
           }
         },
         "imports": [

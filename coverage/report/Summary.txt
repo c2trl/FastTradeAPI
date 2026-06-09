@@ -1,0 +1,32 @@
+Summary
+  Generated on: 03-Jun-26 - 4:22:23 PM
+  Coverage date: 03-Jun-26 - 4:22:08 PM
+  Parser: Cobertura
+  Assemblies: 1
+  Classes: 10
+  Files: 9
+  Line coverage: 46%
+  Covered lines: 253
+  Uncovered lines: 296
+  Coverable lines: 549
+  Total lines: 910
+  Branch coverage: 50% (79 of 158)
+  Covered branches: 79
+  Total branches: 158
+  Method coverage: 63.6% (35 of 55)
+  Full method coverage: 52.7% (29 of 55)
+  Covered methods: 35
+  Fully covered methods: 29
+  Total methods: 55
+
+MarketDataFeed                                     46%
+  MarketDataFeed.Program                            0%
+  MarketDataFeed.SoupBinTCP.BufferRental         82.7%
+  MarketDataFeed.SoupBinTCP.Client               14.7%
+  MarketDataFeed.SoupBinTCP.ConnectManager       44.5%
+  MarketDataFeed.SoupBinTCP.ItchSubjects          100%
+  MarketDataFeed.SoupBinTCP.NatsPublisher        46.2%
+  MarketDataFeed.SoupBinTCP.Options               100%
+  MarketDataFeed.SoupBinTCP.PacketSlice           100%
+  MarketDataFeed.SoupBinTCP.SoupBinTcpEndpoint    100%
+  MarketDataFeed.Worker                             0%

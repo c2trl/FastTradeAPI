@@ -2,389 +2,271 @@
 
 ## Problem summary
 
-Build a high-performance SoupBinTCP client connecting to Stock Exchange of Thailand (SET) ITCH market data feed. Process Glimpse snapshot + MDF real-time data, publish ITCH messages to NATS by message type via concurrent publish. Zero-alloc hot path. K8s-native config via env vars.
+Build a high-performance SoupBinTCP client connecting to Stock Exchange of Thailand (SET) ITCH market data feed. Process Glimpse snapshot + MDF real-time data, publish ITCH messages to NATS by message type. Zero-alloc hot path. K8s-native config via env vars.
 
-Requirements: `docs/brainstorms/soupbintcp-set-client.md`
+## Architecture (current)
 
-CEO Review: adopted single `SetItchClient` with state machine (merged Glimpse + MDF). Double-channel NATS pipeline.
+```
+Worker.cs
+  ├── SetClient (Glimpse + MDF via shared RunReadLoopAsync)
+  │   ├── Connect + send login → enter RunReadLoopAsync
+  │   └── RunReadLoopAsync:
+  │       └── loop:
+  │           ├── ReadAsync: reuse _buffer with leftover offset + ReceiveAsync
+  │           └── ProcessBuffer(sync):
+  │               ├── BufferRental wraps buf (RefCount=1 default)
+  │               ├── while(TryReadPacket(buf, total, ref offset, ...)):
+  │               │   'J' → throw
+  │               │   'S' + payload.Span[0] == 'G' → extract seq (Glimpse End of Snapshot)
+  │               │   'S' + else → PacketSlice(rental, payload) → Channel<PacketSlice>
+  │               └── Re-rent _buffer, copy leftover via Span.CopyTo
+  │
+  ├── RunHeartbeatAsync (PeriodicTimer, 1s, sends 'R')
+  │
+  └── ItchFrameWriter
+      └── WaitToReadAsync + TryRead → subject lookup → PublishAsync → Dispose
 
-## Relevant learnings
-
-None — greenfield project.
+Read per read:  ReceiveAsync into _buffer at leftover offset.
+Leftover:       Copied into re-rented buffer. No separate pinned buffer.
+Pool bucket:    2^16 (65536). No doubling from over-allocation.
+```
 
 ## Scope boundaries
 
 **In scope:**
-- SoupBinTCP framing (2-byte BE length + 1-byte type + payload)
-- Glimpse snapshot: connect seq=1, read all packets, extract "G" end-of-snapshot seq
+- SoupBinTCP framing (2-byte BE length + 1-byte type + payload) via BinaryPrimitives
+- Glimpse snapshot: connect seq=1, read all ITCH 'S' packets, extract 'G' end-of-snapshot seq (20-byte ASCII at offset 1)
 - ITCH MDF real-time: connect with seq, read Sequenced Data ("S") packets, push to Channel
-- Double-channel NATS pipeline: msg channel → `PublishConcurrentAsync` → future channel → FutureHandler
+- Single NATS pipeline: msg channel → ItchFrameWriter → PublishAsync → slice.Dispose()
 - Auto-reconnect: MDF-first (with last seq), Glimpse fallback on failure
 - Config via environment variables
-- Zero-alloc hot path (ArrayPool, BufferRental, Span, Channel with PacketSlice)
+- Zero-alloc hot path (BufferRental + PacketSlice, ArrayPool, Span.CopyTo)
 
 **Out of scope:**
 - ITCH message body parsing (beyond msg type byte)
+- Double-channel future pipeline (FutureHandler exists but unwired)
 - MDFA gateway (news + LiVE)
 - MoldUDP64 protocol
-- Persistent storage
-- Dashboard/UI
+- Persistent storage, Dashboard/UI
 
-## Architecture
+## Buffer management
 
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│                         Worker Host                                  │
-│                                                                      │
-│  ┌────────────────┐     ┌───────────────┐     ┌──────────────────┐  │
-│  │  SetItchClient  │────►│  ItchFrame    │────►│  NatsJSPublish   │  │
-│  │  (state machine)│     │  Writer       │     │  ConcurrentFuture│  │
-│  │                 │     │               │     │  Channel         │  │
-│  │  IDLE           │     │ PacketSlice   │     │                  │  │
-│  │  → GLIMPSE_CONN │     │ → switch type │     │  FutureHandler   │  │
-│  │  → GLIMPSE_RECV │     │ → publish     │     │  (optional)      │  │
-│  │  → MDF_CONN     │     │ → Dispose()   │     │  tracks ack/err │  │
-│  │  → MDF_STREAM   │     │               │     │                  │  │
-│  │  → RECONNECT     │     │               │     │                  │  │
-│  └────────┬───────┘     └───────────────┘     └──────────────────┘  │
-│           │                        ▲                                 │
-│           │  Channel<PacketSlice>  │  Channel<NatsJSPublish          │
-│           │        (struct)        │  ConcurrentFuture>              │
-│           ▼                        │                                 │
-│  ┌───────────────────────────────────────────────────────────────┐  │
-│  │                   ReconnectManager                              │  │
-│  │  MDF reconnect with last seq → fail → Glimpse fallback → retry  │  │
-│  └───────────────────────────────────────────────────────────────┘  │
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-### Data flow
-
-```
-TCP socket bytes
-  ↓ ArrayPool<byte>.Shared.Rent(65536) + new BufferRental { RefCount = 0 }
-  ↓ ReadOnlySpan<byte> parse: 2-byte length (big-endian) + 1-byte type
-  ↓ if type == 'S': RefCount++ → new PacketSlice(rental, off, len)
-  ↓ Channel<PacketSlice>.WriteAsync(slice)                     ← Channel 1 (msg)
-  ↓ ItchFrameWriter: slice.Payload.Span[0] → switch → subject
-  ↓ natsJSContext.PublishConcurrentAsync(subject, slice.Payload)
-  ↓ slice.Dispose() → --RefCount → if 0 && ProducerDone → Return()
-  ↓ After loop: ProducerDone = true → Return() (guard handles double)
-  ↓ Channel<NatsJSPublishConcurrentFuture>.WriteAsync(future)  ← Channel 2 (future)
-  ↓ FutureHandler: await future completion, log errors
-```
-
-### Buffer management
-
-One TCP read = one BufferRental. RefCount tracks outstanding slices in channel. ProducerDone prevents premature return. Producer always calls Return() — Interlocked.Exchange guard prevents double-return.
+### BufferRental (pure Interlocked)
 
 ```csharp
-internal sealed class BufferRental
+internal sealed class BufferRental : IDisposable
 {
-    public byte[] Buffer;
-    public int RefCount;
-    public volatile bool ProducerDone;
+    internal int RefCount = 1; // producer lease
+    public required byte[] Buffer;
+
+    public void AddRef() => Interlocked.Increment(ref RefCount);
 
     public void Return()
     {
-        var b = Interlocked.Exchange(ref Buffer, null!);
-        if (b != null)
-            ArrayPool<byte>.Shared.Return(b);
+        var b = Interlocked.Exchange(ref Buffer, null);
+        if (b != null) ArrayPool<byte>.Shared.Return(b);
     }
-}
-
-internal readonly struct PacketSlice : IDisposable
-{
-    private readonly BufferRental _rental;
-    public readonly int Offset;
-    public readonly int Length;
-
-    public ReadOnlyMemory<byte> Payload =>
-        _rental.Buffer.AsMemory(Offset, Length);
 
     public void Dispose()
     {
-        if (--_rental.RefCount <= 0 && _rental.ProducerDone)
+        if (Interlocked.Decrement(ref RefCount) <= 0)
+            Return();
+    }
+}
+```
+
+**Pattern:** RefCount starts at 1 (producer lease). PacketSlice constructor calls `rental.AddRef()`. `Dispose()` drops producer lease. Last consumer `PacketSlice.Dispose()` brings RefCount to 0 → `Return()`. No volatile, no MemoryBarrier, no ProducerDone flag.
+
+### PacketSlice
+
+```csharp
+internal readonly struct PacketSlice : IDisposable
+{
+    private readonly BufferRental _rental;
+    private readonly ReadOnlyMemory<byte> _payload;
+
+    public PacketSlice(BufferRental rental, ReadOnlyMemory<byte> payload)
+    {
+        rental.AddRef();
+        _rental = rental;
+        _payload = payload;
+    }
+
+    public ReadOnlyMemory<byte> Payload => _payload;
+
+    public void Dispose()
+    {
+        if (Interlocked.Decrement(ref _rental.RefCount) <= 0)
             _rental.Return();
     }
 }
 ```
 
-Allocations: 1 BufferRental class per TCP read (~64KB). Zero alloc per msg in hot path.
+### Read cycle (per TCP read)
 
-### NATS subject pre-compute
+```
+ReadAsync:
+  1. ReceiveAsync → _buffer[leftover..]       ← leftover offset tracked, no re-rent
+  2. Returns (_buffer, prev + read)
 
-String interpolation per msg = alloc. Pre-compute all ITCH subjects once at startup.
-
-```csharp
-internal sealed class ItchSubjects
-{
-    // ITCH message types — fill from SET CONNECT ITCH Spec v1.10
-    public readonly string SystemEvent;     // 'S'
-    public readonly string StockDirectory;  // 'R'
-    public readonly string StockTrading;    // 'H'
-    // TODO: fill remaining types from SET ITCH spec
-    public readonly string Unknown;
-
-    public ItchSubjects(string stream)
-    {
-        SystemEvent    = $"{stream}.S";
-        StockDirectory = $"{stream}.R";
-        StockTrading   = $"{stream}.H";
-        // TODO: fill remaining from SET ITCH spec
-        Unknown        = $"{stream}.UNKNOWN";
-    }
-}
+ProcessBuffer(buf, total):
+  1. BufferRental { Buffer = buf }             ← wraps buf, owns ref (RefCount=1 default)
+  2. while(TryReadPacket(buffer, total, ref offset, out type, out ReadOnlyMemory<byte> payload))
+  3. 'S' data → PacketSlice(rental, payload)   ← AddRef + store payload as ReadOnlyMemory<byte>
+  4. 'S'+'G' → extract seq from payload.Span[1..20] (ASCII, trimmed, parsed as long)
+  5. Re-rent _buffer (new pool buf)            ← old buf alive via rental, consumers return it
+  6. If leftover: buf[offset..].CopyTo(_buffer)
+  7. If no leftover: _leftoverLen = 0
 ```
 
-Hot path — switch compiles to jump table, zero alloc, no bounds check:
+Per-read cost: 1 ArrayPool.Rent + 1 Span.CopyTo(≤4KB) + 1 ArrayPool.Return (via consumers). Leftover copy is ~200ns — 0.2% of a 64KB TCP read (~100μs).
 
-```csharp
-byte mt = payload.Span[0];
-string? subject = mt switch
-{
-    (byte)'S' => _subjects.SystemEvent,
-    (byte)'R' => _subjects.StockDirectory,
-    (byte)'H' => _subjects.StockTrading,
-    // TODO: fill remaining from SET ITCH spec
-    _         => null,
-};
+TryReadPacket signature: `(byte[] buffer, int total, ref int offset, out byte type, out ReadOnlyMemory<byte> payload)`. Uses `BinaryPrimitives.ReadUInt16BigEndian` for length parsing. Offset advances naturally — no manual `total - span.Length` recalculation.
 
-if (subject is null)
-{
-    logger.LogWarning("Unknown ITCH msg type: {Type}", (char)mt);
-    slice.Dispose();
-    continue;
-}
+## All 20 ITCH message types
+
+| Type | Byte | Subject suffix | Description |
+|------|------|---------------|-------------|
+| T | 0x54 | `.T` | Seconds |
+| R | 0x52 | `.R` | Order Book Directory |
+| e | 0x65 | `.e` | Exchange Directory |
+| m | 0x6D | `.m` | Market Directory |
+| M | 0x4D | `.M` | Combo OB Leg Directory |
+| L | 0x4C | `.L` | Tick Size Table |
+| k | 0x6B | `.k` | Price Limit |
+| S | 0x53 | `.S` | System Event |
+| O | 0x4F | `.O` | Order Book State |
+| l | 0x6C | `.l` | Halt Information |
+| b | 0x62 | `.b` | Market by Price |
+| Z | 0x5A | `.Z` | Equilibrium Price |
+| i | 0x69 | `.i` | Trade Ticker |
+| I | 0x49 | `.I` | Trade Statistics |
+| f | 0x66 | `.f` | iNAV |
+| J | 0x4A | `.J` | Index Price |
+| g | 0x67 | `.g` | Market Statistic |
+| Q | 0x51 | `.Q` | Reference Price |
+| h | 0x68 | `.h` | Open Interest |
+| G | 0x47 | `.G` | End of Snapshot (Glimpse) — inside 'S' SoupBinTCP packet |
+
+Lookup via `switch` expression on byte — JIT compiles to jump table. Zero alloc.
+
+## Glimpse flow
+
+```
+RunGlimpseAsync:
+  1. _stopAfterLogin = true
+  2. Connect → send login 'L'
+  3. RunReadLoopAsync:
+       Receive data → ProcessBuffer writes ITCH 'S' packets to channel
+       On 'S'+'G' (End of Snapshot): set _startSequence, return sawG=true
+       _stopAfterLogin && sawG → break
+  4. Send logout 'O' → DisposeAsync (return buffer, close socket)
+  5. Return _startSequence
 ```
 
-## Implementation units
+'G' packet payload format (from SET spec):
+| Name | Offset | Length | Value | Notes |
+|------|--------|--------|-------|-------|
+| Msg Type | 0 | 1 | "G" | End of Snapshot Message |
+| Sequence Number | 1 | 20 | Alpha-numeric, left-justified, space-padded | ASCII string, parsed as long |
 
-### Unit 1: Config binding
+## MDF flow
 
-| Aspect | Detail |
-|--------|--------|
-| **Goal** | Strongly-typed config from env vars, registered in DI |
-| **Files** | `SoupBinTCP/Config.cs` (create) |
-| **Patterns** | `IOptions<T>`, env var override |
-| **Test scenarios** | Parse all env vars correctly; defaults applied when env unset; invalid port rejects; missing required var crashes |
-| **Verification** | `dotnet build`; unit test reads env vars and validates |
-| **Dependencies** | None |
+```
+RunMdfAsync(startSeq):
+  1. Connect → send login 'L' with `|seq={startSeq}`
+  2. RunReadLoopAsync:
+       Receive data → ProcessBuffer writes ITCH 'S' packets to channel
+       On 'S'+'G' (login confirm): skip channel write, continue loop
+       Runs until cancellation or disconnect
+```
 
-**TDD gate:** Write test that reads env vars → asserts config values → implement → pass.
+## Key design decisions
 
----
+| Decision | Value |
+|----------|-------|
+| Buffer pattern | Pure Interlocked. RefCount=1 producer lease. PacketSlice ctor calls AddRef(). |
+| PacketSlice lifecycle | `ctor → AddRef`, `Dispose → Decrement`. Stores ReadOnlyMemory<byte> directly. |
+| Read buffer | Field `_buffer` reused per read with leftover offset. Re-rented each ProcessBuffer call. |
+| Leftover | Copied inline to next re-rented buffer via Span.CopyTo. No separate pinned buffer. |
+| Login | Connect + send login + enter main read loop. 'J' parsed inline. |
+| 'G' handling | ITCH message inside 'S' SoupBinTCP packet, not standalone SoupBinTCP type. ASCII 20-char seq at payload offset 1. |
+| Heartbeat | PeriodicTimer(1s) → client heartbeat 'R'. Server 'H' silently skipped. |
+| Packet parsing | `TryReadPacket(byte[], int, ref int, out byte, out ReadOnlyMemory<byte>)` — direct array indexing, BinaryPrimitives for length. No span slicing. |
+| Channel consumer | `WaitToReadAsync` + `TryRead` — no async enumerator overhead. |
+| Channel | Unbounded — writer never blocks. Consumer (ItchFrameWriter) must keep up. |
+| NATS lookup | Switch expression on byte, not Dictionary. |
+| ITCH subjects | 20 pre-computed strings (19 types + UNKNOWN). |
 
-### Unit 2: SoupBinTCP packet struct + BufferRental + PacketSlice
+## Changes from initial implementation
 
-| Aspect | Detail |
-|--------|--------|
-| **Goal** | `SoupBinTCPPacket` parser on span. `BufferRental` class with volatile ProducerDone. `PacketSlice` struct for zero-alloc channel transport |
-| **Files** | `SoupBinTCP/SoupBinTCPPacket.cs` (create), `SoupBinTCP/BufferRental.cs` (create), `SoupBinTCP/PacketSlice.cs` (create) |
-| **Test files** | `test/MarketDataFeed.Tests/SoupBinTCPPacketTests.cs`, `test/MarketDataFeed.Tests/BufferRentalTests.cs`, `test/MarketDataFeed.Tests/BufferSafetyTests.cs` |
-| **Patterns** | `ReadOnlySpan<byte>`, `BinaryPrimitives.ReadUInt16BigEndian`, plain int RefCount, volatile ProducerDone, Interlocked.Exchange guard on Return |
-| **Test scenarios** | Parse valid packet; reject short buffer; parse max-length packet |
-| **Buffer safety** | Dedicated test suite — see section below |
-| **Verification** | `dotnet test` |
-| **Dependencies** | None |
+| Area | Before | After |
+|------|--------|-------|
+| TryReadPacket | `ref ReadOnlySpan<byte>` + span slicing | `(byte[], int, ref int)` + direct array indexing |
+| PacketSlice ctor | `(BufferRental, int offset, int length)` — offset computed via Unsafe.ByteOffset | `(BufferRental, ReadOnlyMemory<byte> payload)` — stores directly, no unsafe |
+| PacketSlice fields | `_rental`, `_offset`, `_length` + computed Payload | `_rental`, `_payload` (ReadOnlyMemory<byte>) — Payload returns field |
+| Length parsing | `(data[0] << 8) \| data[1]` | `BinaryPrimitives.ReadUInt16BigEndian` |
+| 'G' seq parsing | `payload.Slice(5, 4)` binary big-endian int | `payload.Span.Slice(1, 20).TrimEnd(' ')` ASCII → long.Parse |
+| 'G' check guard | `_loginConfirmed` flag | Direct `payload.Span[0] != (byte)'G'` — 99% path first |
+| BufferRental | `public int RefCount` (direct Interlocked.Increment) | `internal int RefCount`, `AddRef()` method |
+| SaveLeftover | Dedicated method | Inlined in ProcessBuffer |
+| Loop control | Manual `offset = total - span.Length` | `while(TryReadPacket(buf, total, ref offset, ...))` — offset advances naturally |
+| RunReadLoopAsync | Returns `long?` from ProcessBuffer return | Returns void, stops on `_stopAfterLogin && sawG` |
+| RunGlimpseAsync | Returns processBuffer result | Sends 'O' logout, calls DisposeAsync, returns `_startSequence` field |
+| Class name | `SetItchOptions` | `SetOptions` |
 
-**TDD gate:** Write test that feeds bytes → asserts correct length, type, payload → implement → pass.
+## Benchmark results
 
----
+### Packet length parsing
 
-### Buffer safety tests
+```
+| Method          | PacketCount | Mean    | Ratio |
+|---------------- |------------ |--------:|------:|
+| ManualShift     | 100         | 62.5 ns | 1.00  |
+| BclReadUInt16   | 100         | 56.7 ns | 0.91  |
+| ManualShift     | 1000        | 606 ns  | 1.00  |
+| BclReadUInt16   | 1000        | 600 ns  | 0.99  |
+```
 
-Dedicated concurrent test suite for BufferRental + PacketSlice. Run alongside Unit 2.
+BinaryPrimitives not slower — JIT maps to `movbe` (Intel) / `rev16` (ARM).
 
-| Test | Procedure | Assertion |
-|------|-----------|-----------|
-| **Producer returns first** | Producer creates N slices, sets ProducerDone, calls Return(). Consumer disposes all slices. | Buffer returned exactly once. Interlocked.Exchange guard passes. |
-| **Consumer returns first** | Consumer --RefCount=0 before flag set → skips. Producer sets flag, reads RefCount=0 → Return(). | Buffer returned exactly once. |
-| **High concurrency stress** | 1000 iterations. Separate threads for produce + consume. Random delays inserted. | No buffer leak. No double return. All slices deliver valid data. |
-| **Double-return guard** | Force Return() on same BufferRental twice. | 2nd call: Interlocked.Exchange returns null → skip. |
-| **Partial TCP reassembly** | ITCH msg across 2 reads. Leftover bytes passed to next BufferRental. | All data intact. No copy needed. |
+### PacketSlice payload access
 
-**TDD gate:** Write concurrent test spawning producer thread (creates slices) + consumer thread (disposes). Track Return call count. Run 1000 iterations with random Thread.SpinWait to surface races. Assert 1x Return per BufferRental.
+```
+| Method              | Mean     | Ratio |
+|-------------------- |---------:|------:|
+| Compute-on-access   | 0.385 ns | 1.00  |
+| Stored ReadOnlyMemory | 0.384 ns | 1.00  |
+```
 
----
+Identical. Stored Memory is cleaner — no recomputation.
 
-### Unit 3: SetItchClient — connection + login + framing + state machine
+### Memory.Span overhead
 
-| Aspect | Detail |
-|--------|--------|
-| **Goal** | Single client class. State machine: IDLE → GLIMPSE_CONNECT → GLIMPSE_RECV → MDF_CONNECT → MDF_STREAM → RECONNECT. Socket connect, login request/response, packet framing, heartbeat. Buffer management: rent BufferRental per TCP read, ++RefCount per 'S' packet, set ProducerDone + Return after loop |
-| **Files** | `SoupBinTCP/SetItchClient.cs` (create) |
-| **Test files** | `test/MarketDataFeed.Tests/SetItchClientTests.cs` |
-| **Patterns** | `Socket`, `BufferRental`, `PacketSlice`, `Channel<PacketSlice>`, `ReadOnlySpan`, `Timer`, `ValueTask`, state enum + switch |
-| **Test scenarios** | Login flow (Glimpse seq=1, MDF with seq); login rejected; partial packet reassembly; server heartbeat; heartbeat timeout triggers reconnect; "G" end-of-snapshot detection; MDF "S" packet → PacketSlice → channel push |
-| **Verification** | `dotnet test` with mock TCP server |
-| **Dependencies** | Units 1 + 2 |
-| **Buffer/socket** | 64KB buffer (tunable via `SOCKET_BUFFER_SIZE`). Partial packet reassembly: keep leftover bytes + new BufferRental for next read. |
+```
+| Method        | Mean     | Ratio |
+|-------------- |---------:|------:|
+| SpanDirect    | 0.197 ns | 1.00  |
+| MemoryViaSpan | 0.197 ns | 1.00  |
+```
 
-**TDD gate:** Mock TCP server sending Glimpse flow → test state transitions, seq extraction, and buffer lifecycle → implement → pass.
+Zero-cost. JIT inlines `.Span` getter on array-backed Memory to a struct copy.
 
----
+### Real pipeline (3000 TCP reads × 300 msgs = 900K total)
 
-### Unit 4: ItchFrameWriter + ItchSubjects
+```
+| Benchmark       | Mean     | Msgs/sec   | Allocated |
+|---------------- |---------:|:----------:|:---------:|
+| RealPipeline    | 89 ms    | ~10M/s     | 3.2 MB    |
+```
 
-| Aspect | Detail |
-|--------|--------|
-| **Goal** | Background task: read `Channel<PacketSlice>` (msg channel), extract 1st byte via switch on pre-computed subjects, call `PublishConcurrentAsync`, write future to channel, then `slice.Dispose()` — unknown type logs + drops |
-| **Files** | `SoupBinTCP/ItchFrameWriter.cs` (create), `SoupBinTCP/ItchSubjects.cs` (create) |
-| **Test files** | `test/MarketDataFeed.Tests/ItchFrameWriterTests.cs` |
-| **Patterns** | `ChannelReader`, `INatsJSContext.PublishConcurrentAsync`, `ValueTask`, switch with pre-computed fields |
-| **Zero-alloc key** | Subjects pre-computed once. No string alloc, no bounds check in hot path |
-| **Test scenarios** | Known type → correct subject; unknown type → log + drop (no publish); empty channel → clean exit; NATS failure → error logged; slice.Dispose() triggers Return when ProducerDone |
-| **Verification** | `dotnet test` with mock NATS context |
-| **Dependencies** | Units 2 + 3, NATS.Net package |
-
-**TDD gate:** Write payload to msg channel → mock NATS asserts correct subject + payload → implement → pass.
-
----
-
-### Unit 5: FutureHandler (optional)
-
-| Aspect | Detail |
-|--------|--------|
-| **Goal** | Background task: read `Channel<NatsJSPublishConcurrentFuture>`, await each, log success/failure |
-| **Files** | `SoupBinTCP/FutureHandler.cs` (create) |
-| **Test files** | `test/MarketDataFeed.Tests/FutureHandlerTests.cs` |
-| **Patterns** | `ChannelReader`, `await future.WaitForCompletionAsync()`, logging |
-| **Test scenarios** | Future OK → logged; future fails → error logged; channel completes → clean exit |
-| **Verification** | `dotnet test` |
-| **Dependencies** | Unit 4 |
-
-**TDD gate:** Write future to channel → mock future completes → assert log output → implement → pass.
-
----
-
-### Unit 6: ReconnectManager
-
-| Aspect | Detail |
-|--------|--------|
-| **Goal** | On disconnect: attempt MDF reconnect with last seq. If fail → spawn Glimpse flow → retry MDF with new seq |
-| **Files** | `SoupBinTCP/ReconnectManager.cs` (create) |
-| **Test files** | `test/MarketDataFeed.Tests/ReconnectManagerTests.cs` |
-| **Patterns** | State machine, Timer for retry delay, delegates back to SetItchClient |
-| **Test scenarios** | MDF reconnect succeeds; MDF fails → Glimpse → MDF succeeds; both fail → backoff |
-| **Verification** | `dotnet test` with controlled mock server |
-| **Dependencies** | Unit 3 |
-
-**TDD gate:** Mock server tracks reconnect attempts → assert MDF-first then Glimpse fallback → implement → pass.
-
----
-
-### Unit 7: Worker orchestration + DI wiring
-
-| Aspect | Detail |
-|--------|--------|
-| **Goal** | Worker.cs: on start → create msg channel + future channel → start SetItchClient → start ItchFrameWriter → start FutureHandler (optional). Program.cs registers all services |
-| **Files** | `Program.cs` (modify), `Worker.cs` (modify), `MarketDataFeed.csproj` (modify — add NATS.Net) |
-| **Test files** | `test/MarketDataFeed.Tests/MarketDataFeed.Tests.csproj` (create), `test/MarketDataFeed.Tests/WorkerTests.cs` |
-| **Patterns** | `BackgroundService`, `Channel<T>`, `IHostedService` |
-| **Test scenarios** | Full startup flow; graceful shutdown; Channel cap at 1000 → backpressure blocks SetItchClient |
-| **Verification** | `dotnet build`; `dotnet run` connects and logs |
-| **Dependencies** | All prior units |
-
-**TDD gate:** N/A — integration verification.
-
----
-
-## Performance comparison
-
-Assumptions: 100K msg/s, avg 200B payload, 64KB TCP read ≈ 300 msgs/batch. Server GC background mode.
-
-### Approaches
-
-| | BufferRental + volatile (plan) | BufferRental + Interlocked | Copy per msg (ArrayPool) |
-|---|---|---|---|
-| **Hot path cost** | plain ++/-- (~1 ns per msg) | Interlocked.Increment/Decrement (~40 ns per msg) | ArrayPool.Rent + memcpy 200B + Return (~130 ns per msg) |
-| **Alloc per read** | 1 BufferRental class (~32B) | 1 BufferRental class (~32B) | 0 (ArrayPool recycles) |
-| **GC pause amortized** | 1 gen0 per ~30 min → ~10 μs | 1 gen0 per ~30 min → ~10 μs | 0 |
-| **GC impact on latency** | ~10 μs every 30 min | ~10 μs every 30 min | None |
-| **CPU per 100K msg** | **~0.2 ms/s** | **~4 ms/s** (100K × 40 ns) | **~13 ms/s** (100K × 130 ns) |
-| **Memory in flight** | ~192 KB | ~192 KB | ~20 MB (pooled) |
-| **Bug surface** | Concurrent ref-count, ProducerDone, guard | Concurrent ref-count + Interlocked | Trivially safe |
-| **Complexity** | Medium | Medium | Low |
-| **Latency stability** | ✅ Flat (GC 1× per 30 min) | ✅ Flat (GC 1× per 30 min) | ✅ Perfect |
-
-### GC detail
-
-Server GC gen0 = background concurrent collection. Managed threads not stopped. Only ~10 μs at safe points. Not a full STW pause.
-
-**GC cost amortized over 1 second:**
-
-| | BufferRental class (32B @ 333/s) | Copy per msg |
-|---|---|---|
-| Alloc rate | ~10 KB/s | 0 |
-| Gen0 interval (server GC) | ~30 min | ∞ |
-| Amortized GC CPU/s | ~0.005 ms/s | 0 |
-
-### Verdict
-
-All three zero-GC for practical purposes with Server GC. Choice depends on CPU budget:
-
-- **BufferRental + volatile (plan):** ~0.2 ms/s CPU. Best headroom for >500K msg/s. Medium complexity.
-- **BufferRental + Interlocked:** ~4 ms/s CPU. Same complexity, more CPU cost. No advantage over volatile plan.
-- **Copy per msg:** ~13 ms/s CPU. Simplest code. Good up to ~500K msg/s.
-
-**Plan uses BufferRental + volatile** for maximum throughput headroom while keeping GC flat.
-
-## Verification strategy
-
-| Level | Command | When |
-|-------|---------|------|
-| Build | `dotnet build` | After each unit |
-| Unit tests | `dotnet test` | After units 1-6 |
-| Integration | `dotnet run` with env vars | After unit 7 |
-| Zero-alloc check | `dotnet run -c Release --project test/MarketDataFeed.Benchmarks` | After all units |
-
-## Benchmarks
-
-Run real measurements after implementation, not estimates. Use `BenchmarkDotNet`. Create `test/MarketDataFeed.Benchmarks/`.
-
-### Benchmarks to run
-
-| Benchmark | What it measures | Expected (plan) vs Actual |
-|-----------|-----------------|---------------------------|
-| `BufferRentalThroughput` | ++/-- + ProducerDone + Return lifecycle at 300 msgs/batch | ~2 ns/msg |
-| `PacketSliceCreate` | Create PacketSlice from span | ~0 alloc |
-| `ItchSubjectSwitch` | Switch on byte → pre-computed string | ~0 alloc |
-| `PublishConcurrentAsync` | Call with pre-computed subject + payload | ~(NATS internal) |
-| `FullPipeline` | TCP read → parse → channel → publish → dispose (in-memory mock) | ~1300 ns/msg |
-| `AllocationCounter` | Confirm zero alloc in hot path | 0 bytes per msg |
-
-### Comparison benchmarks
-
-Run same `FullPipeline` with alternate buffer strategies:
-
-| Benchmark | Approach |
-|-----------|----------|
-| `FullPipeline_Volatile_Plan` | BufferRental + volatile ProducerDone (current plan) |
-| `FullPipeline_Interlocked` | BufferRental + Interlocked on all ops |
-| `FullPipeline_CopyPerMsg` | ArrayPool.Rent + memcpy + Return per msg |
+Zero per-message GC allocation. BufferRental class (32B) allocated once per TCP read (~300 msgs).
 
 ### Command
 
 ```bash
-dotnet run -c Release --project test/MarketDataFeed.Benchmarks
+dotnet run -c Release --project test/MarketDataFeed.Benchmarks --filter *
 ```
-
-Output to `test/MarketDataFeed.Benchmarks/BenchmarkDotNet.Artifacts/`. Compare against estimates. Update design decisions if real numbers deviate >50% from estimates.
-
-## Design decisions (CEO Review)
-
-| Decision | Value |
-|----------|-------|
-| Client architecture | Single `SetItchClient` with state machine (merged Glimpse + MDF) |
-| Buffer management | BufferRental class. plain int RefCount (++ per slice, -- on dispose). volatile ProducerDone flag. Producer always calls Return() — Interlocked.Exchange guard prevents double-return. No Interlocked on hot path. |
-| NATS subjects | Pre-computed ItchSubjects class + switch on byte — zero alloc. Unknown type → log + drop |
-| Missing config | Crash at startup — validate all required env vars |
-| Reconnect | MDF-first with last seq → Glimpse fallback if fail |
-| Channel capacity | 1000 items (bounded). Full = backpressure to socket read |
-| FutureHandler | Config flag `FUTURE_HANDLER_ENABLED`, default on — logs publish errors only |
-| Socket buffer | 64KB (tunable via `SOCKET_BUFFER_SIZE`) |
-| Partial packet | Keep leftover bytes + new BufferRental for next read |
 
 ## Config (environment variables)
 
@@ -399,7 +281,6 @@ Output to `test/MarketDataFeed.Benchmarks/BenchmarkDotNet.Artifacts/`. Compare a
 | `MDF_USER` | — | Yes | MDF username |
 | `MDF_PASS` | — | Yes | MDF password |
 | `NATS_URL` | `nats://localhost:4222` | No | NATS server URL |
-| `NATS_STREAM` | `itch-marketdata` | No | NATS stream name prefix |
-| `RECONNECT_DELAY_MS` | `5000` | No | Delay between reconnect attempts |
-| `FUTURE_HANDLER_ENABLED` | `true` | No | Enable FutureHandler for publish tracking |
-| `SOCKET_BUFFER_SIZE` | `65536` | No | TCP read buffer size |
+| `NATS_STREAM` | `itch-marketdata` | No | NATS subject prefix |
+| `RECONNECT_DELAY_MS` | 5000 | No | Reconnect retry delay |
+| `SOCKET_BUFFER_SIZE` | 65536 | No | TCP socket buffer size |

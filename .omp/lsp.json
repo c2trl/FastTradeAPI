@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "csharp-ls": {
+      "command": "csharp-ls",
+      "args": ["--solution", "FastTradeAP.slnx"],
+      "fileTypes": [".cs", ".csx"],
+      "rootMarkers": [".slnx", ".sln", ".csproj"]
+    },
+    "omnisharp": {
+      "disabled": true
+    }
+  }
+}
