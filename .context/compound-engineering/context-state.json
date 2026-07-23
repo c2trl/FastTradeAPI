@@ -1,48 +1,44 @@
 {
-  "currentStage": "02-plan",
-  "nextStage": "03-work",
+  "currentStage": "code-review",
+  "nextStage": "implementation",
   "contextHealth": "good",
   "latestHandoffPath": ".context\\compound-engineering\\handoffs\\latest.md",
-  "latestDatedHandoffPath": ".context\\compound-engineering\\handoffs\\2026-05-21T09-37-45-455Z-02-plan-to-03-work.md",
+  "latestDatedHandoffPath": ".context\\compound-engineering\\handoffs\\2026-06-05T09-01-06-311Z-code-review-to-implementation.md",
   "activeFiles": [
-    "docs/plans/soupbintcp-set-client.md",
-    "docs/brainstorms/soupbintcp-set-client.md",
-    "src/MarketDataFeed/AGENTS.md",
-    "src/MarketDataFeed/Program.cs",
-    "src/MarketDataFeed/Worker.cs",
-    "src/MarketDataFeed/MarketDataFeed.csproj"
+    "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+    "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+    "test/MarketDataFeed.Tests/NatsPublisherTests.cs",
+    "docs/plans/soupbintcp-set-client.md"
   ],
   "artifacts": {
-    "brainstorm": "docs/brainstorms/soupbintcp-set-client.md",
-    "plan": "docs/plans/soupbintcp-set-client.md"
+    "review": "code review completed - 64+12 tests pass, BufferRental 100% coverage",
+    "nats-publisher-design": "generic struct proxy pattern agreed, not yet applied"
   },
   "currentTruth": [
-    "Plan has 7 TDD-gated implementation units",
-    "BufferRental: plain int RefCount, volatile ProducerDone, Interlocked.Exchange guard on Return",
-    "SetItchClient merges Glimpse+MDF in single state machine",
-    "NATS subjects pre-computed in ItchSubjects class + switch on byte",
-    "Unknown ITCH type → log warning + drop (not publish)",
-    "Channel capacity 1000, backpressure to socket read",
-    "Reconnect: MDF-first with last seq → Glimpse fallback",
-    "Missing config → crash at startup",
-    "64KB socket buffer tunable via SOCKET_BUFFER_SIZE"
+    "BufferRental.cs at 100% line+branch coverage",
+    "NatsPublisher.cs unchanged — original code with test-only ctor hack",
+    "Generic struct proxy pattern agreed for NatsPublisher rewrite",
+    "Options.cs: required properties, no defaults, env-only fallbacks",
+    "ConnectManager.cs BufferSize→PacketBufferSize fixed",
+    "73 tests pass, BufferRental 100% covered"
   ],
-  "invalidatedAssumptions": [],
-  "openDecisions": [],
+  "invalidatedAssumptions": [
+    "INatsConnection interface call cost matters for hot path — it doesn't, only DisposeAsync (cold)",
+    "Generic constraint with class type eliminates dispatch — false, reference type generic shares code, still virtual dispatch",
+    "PublishConcurrentAsync is network I/O — false, it's memcpy to NATS ring buffer ~100ns"
+  ],
+  "openDecisions": [
+    "Apply generic struct proxy pattern to NatsPublisher.cs — user will trigger when ready",
+    "Add proxy pattern to AGENTS.md when applied"
+  ],
   "recentlyAccessedFiles": [
-    "docs/plans/soupbintcp-set-client.md",
-    "docs/brainstorms/soupbintcp-set-client.md",
-    "src/MarketDataFeed/AGENTS.md",
-    "src/MarketDataFeed/Program.cs",
-    "src/MarketDataFeed/Worker.cs"
+    "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+    "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+    "test/MarketDataFeed.Tests/NatsPublisherTests.cs",
+    "docs/plans/soupbintcp-set-client.md"
   ],
   "compressionRisk": [],
-  "activeRules": [
-    "TDD gates: RED→GREEN→REFACTOR for every unit",
-    "Zero-alloc hot path: ArrayPool, BufferRental, PacketSlice struct, Channel",
-    "BufferRental: plain int RefCount, volatile ProducerDone, Interlocked.Exchange guard on Return",
-    "Pre-compute subjects, switch on byte — unknown type = log+drop, no string alloc in hot path"
-  ],
+  "activeRules": [],
   "recommendNewSession": false,
-  "updatedAt": "2026-05-21T09:37:45.461Z"
+  "updatedAt": "2026-06-05T09:01:06.318Z"
 }

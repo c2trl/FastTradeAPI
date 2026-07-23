@@ -1,0 +1,20 @@
+{
+  "planPath": "docs/plans/soupbintcp-set-client.md",
+  "completedUnits": [
+    "Refactor TryReadPacket to use BinaryPrimitives + buffer/offset API",
+    "Simplify PacketSlice to store ReadOnlyMemory<byte> directly",
+    "Add BufferRental.AddRef() method",
+    "Fix 'G' packet seq parsing per SET spec",
+    "Remove _loginConfirmed flag, use direct byte check",
+    "Rename SetItchOptions to SetOptions",
+    "Inline SaveLeftover",
+    "Remove old PacketSlice(int,int) constructor",
+    "Migrate all tests and benchmarks to ReadOnlyMemory<byte> PacketSlice ctor",
+    "Update run loop to return void with _stopAfterLogin flag",
+    "Add logout send in RunGlimpseAsync",
+    "Update plan documentation",
+    "Run code review (04-review)"
+  ],
+  "updatedAt": "2026-05-23T17:41:16.131Z",
+  "status": "active"
+}

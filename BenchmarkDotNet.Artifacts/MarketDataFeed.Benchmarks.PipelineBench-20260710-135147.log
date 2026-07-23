@@ -1,0 +1,116 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 1 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1\bin\Release\net10.0/" /p:PublishDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1\publish/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1
+// command took 1.11 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1\bin\Release\net10.0/" /p:PublishDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1\publish/" --output "D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1\bin\Release\net10.0/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1
+// command took 6.78 sec and exited with 0
+// ***** Done, took 00:00:08 (8.1 sec)   *****
+// Found 1 benchmarks:
+//   PipelineBench.FullPipeline: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: PipelineBench.FullPipeline: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet MarketDataFeed.Benchmarks-ShortRun-1.dll --anonymousPipes 2536 2456 --benchmarkName MarketDataFeed.Benchmarks.PipelineBench.FullPipeline --job ShortRun --benchmarkId 0 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-ShortRun-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 2000000 op, 112100.00 ns, 0.0561 ns/op
+WorkloadJitting  1: 2000000 op, 225446400.00 ns, 112.7232 ns/op
+
+WorkloadPilot    1: 4000000 op, 218374900.00 ns, 54.5937 ns/op
+WorkloadPilot    2: 6000000 op, 356035100.00 ns, 59.3392 ns/op
+WorkloadPilot    3: 8000000 op, 362151900.00 ns, 45.2690 ns/op
+WorkloadPilot    4: 10000000 op, 447007900.00 ns, 44.7008 ns/op
+WorkloadPilot    5: 12000000 op, 448514200.00 ns, 37.3762 ns/op
+WorkloadPilot    6: 14000000 op, 776663100.00 ns, 55.4759 ns/op
+
+WorkloadWarmup   1: 14000000 op, 788521600.00 ns, 56.3230 ns/op
+WorkloadWarmup   2: 14000000 op, 657097400.00 ns, 46.9355 ns/op
+WorkloadWarmup   3: 14000000 op, 548791300.00 ns, 39.1994 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 14000000 op, 664816900.00 ns, 47.4869 ns/op
+WorkloadActual   2: 14000000 op, 588100100.00 ns, 42.0072 ns/op
+WorkloadActual   3: 14000000 op, 617949300.00 ns, 44.1392 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 14000000 op, 664816900.00 ns, 47.4869 ns/op
+WorkloadResult   2: 14000000 op, 588100100.00 ns, 42.0072 ns/op
+WorkloadResult   3: 14000000 op, 617949300.00 ns, 44.1392 ns/op
+// GC:  0 0 0 2987584 14000000
+// Threading:  20594 0 14000000
+// Exceptions:  5E-07
+
+// AfterAll
+// Benchmark Process 36720 has exited with code 0.
+
+Mean = 44.544 ns, StdErr = 1.595 ns (3.58%), N = 3, StdDev = 2.762 ns
+Min = 42.007 ns, Q1 = 43.073 ns, Median = 44.139 ns, Q3 = 45.813 ns, Max = 47.487 ns
+IQR = 2.740 ns, LowerFence = 38.963 ns, UpperFence = 49.923 ns
+ConfidenceInterval = [-5.850 ns; 94.938 ns] (CI 99.9%), Margin = 50.394 ns (113.13% of Mean)
+Skewness = 0.14, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-07-10 13:52 (0h 0m from now) **
+Successfully reverted power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.PipelineBench-report.csv
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.PipelineBench-report-github.md
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.PipelineBench-report.html
+
+// * Detailed results *
+PipelineBench.FullPipeline: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+Runtime = .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 44.544 ns, StdErr = 1.595 ns (3.58%), N = 3, StdDev = 2.762 ns
+Min = 42.007 ns, Q1 = 43.073 ns, Median = 44.139 ns, Q3 = 45.813 ns, Max = 47.487 ns
+IQR = 2.740 ns, LowerFence = 38.963 ns, UpperFence = 49.923 ns
+ConfidenceInterval = [-5.850 ns; 94.938 ns] (CI 99.9%), Margin = 50.394 ns (113.13% of Mean)
+Skewness = 0.14, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[40.559 ns ; 45.587 ns) | @@
+[45.587 ns ; 50.001 ns) | @
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8655/25H2/2025Update/HudsonValley2)
+13th Gen Intel Core i7-13700 2.10GHz, 1 CPU, 24 logical and 16 physical cores
+.NET SDK 10.0.301
+  [Host]   : .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3
+  ShortRun : .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3
+
+Job=ShortRun  IterationCount=3  LaunchCount=1  
+WarmupCount=3  
+
+| Method       | Mean     | Error    | StdDev   | Allocated |
+|------------- |---------:|---------:|---------:|----------:|
+| FullPipeline | 44.54 ns | 50.39 ns | 2.762 ns |         - |
+
+// * Legends *
+  Mean      : Arithmetic mean of all measurements
+  Error     : Half of 99.9% confidence interval
+  StdDev    : Standard deviation of all measurements
+  Allocated : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  1 ns      : 1 Nanosecond (0.000000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:08 (8.12 sec), executed benchmarks: 1
+
+Global total time: 00:00:16 (16.74 sec), executed benchmarks: 1
+// * Artifacts cleanup *
+Artifacts cleanup is finished

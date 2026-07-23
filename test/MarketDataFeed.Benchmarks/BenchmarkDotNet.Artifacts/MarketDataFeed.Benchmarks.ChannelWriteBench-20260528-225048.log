@@ -1,0 +1,733 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 8 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore /p:UseSharedCompilation=false /p:BuildInParallel=false /m:1 /p:Deterministic=true /p:Optimize=true /p:IntermediateOutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\obj\Release\net10.0/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156
+// command took 1.42 sec and exited with 0
+// start dotnet  build -c Release --no-restore /p:UseSharedCompilation=false /p:BuildInParallel=false /m:1 /p:Deterministic=true /p:Optimize=true /p:IntermediateOutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\obj\Release\net10.0/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0/" --output "D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156
+// command took 6.46 sec and exited with 0
+// ***** Done, took 00:00:07 (7.97 sec)   *****
+// Found 8 benchmarks:
+//   ChannelWriteBench.TryWrite_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+//   ChannelWriteBench.WriteAsync_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+//   ChannelWriteBench.TryWrite_Full: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+//   ChannelWriteBench.WriteAsync_FullWithConsumer: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+//   ChannelWriteBench.TryWrite_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+//   ChannelWriteBench.WriteAsync_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+//   ChannelWriteBench.TryWrite_Full: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+//   ChannelWriteBench.WriteAsync_FullWithConsumer: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.TryWrite_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 6d617877-bafc-497e-8e43-f801e2df7156.dll --anonymousPipes 1956 1656 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.TryWrite_Empty(Capacity: 1)" --job ShortRun --benchmarkId 0 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 179500.00 ns, 179.5000 us/op
+WorkloadJitting  1: 1 op, 178900.00 ns, 178.9000 us/op
+
+OverheadWarmup   1: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadWarmup   2: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   3: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   4: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   5: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   6: 1 op, 100.00 ns, 100.0000 ns/op
+
+OverheadActual   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   5: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   6: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   7: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   8: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   9: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  10: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  11: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  12: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  13: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  14: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  15: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  16: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  17: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  18: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  19: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  20: 1 op, 100.00 ns, 100.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 1200.00 ns, 1.2000 us/op
+WorkloadWarmup   2: 1 op, 1000.00 ns, 1.0000 us/op
+WorkloadWarmup   3: 1 op, 900.00 ns, 900.0000 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 1500.00 ns, 1.5000 us/op
+WorkloadActual   2: 1 op, 1000.00 ns, 1.0000 us/op
+WorkloadActual   3: 1 op, 1400.00 ns, 1.4000 us/op
+
+// AfterActualRun
+WorkloadResult   1: 1 op, 1400.00 ns, 1.4000 us/op
+WorkloadResult   2: 1 op, 900.00 ns, 900.0000 ns/op
+WorkloadResult   3: 1 op, 1300.00 ns, 1.3000 us/op
+// GC:  0 0 0 440 1
+// Threading:  0 0 1
+
+// AfterAll
+// Benchmark Process 40888 has exited with code 0.
+
+Mean = 1.200 μs, StdErr = 0.153 μs (12.73%), N = 3, StdDev = 0.265 μs
+Min = 0.900 μs, Q1 = 1.100 μs, Median = 1.300 μs, Q3 = 1.350 μs, Max = 1.400 μs
+IQR = 0.250 μs, LowerFence = 0.725 μs, UpperFence = 1.725 μs
+ConfidenceInterval = [-3.627 μs; 6.027 μs] (CI 99.9%), Margin = 4.827 μs (402.24% of Mean)
+Skewness = -0.32, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 7 (87.5%) benchmark(s) to run. Estimated finish 2026-05-28 22:50 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.WriteAsync_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 6d617877-bafc-497e-8e43-f801e2df7156.dll --anonymousPipes 1888 1832 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.WriteAsync_Empty(Capacity: 1)" --job ShortRun --benchmarkId 1 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 170800.00 ns, 170.8000 us/op
+WorkloadJitting  1: 1 op, 1185300.00 ns, 1.1853 ms/op
+
+OverheadWarmup   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   2: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   4: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   5: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   6: 1 op, 200.00 ns, 200.0000 ns/op
+
+OverheadActual   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   4: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   5: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   6: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   7: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   8: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   9: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  10: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  11: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  12: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  13: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  14: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  15: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  16: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  17: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  18: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  19: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  20: 1 op, 100.00 ns, 100.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 3200.00 ns, 3.2000 us/op
+WorkloadWarmup   2: 1 op, 2700.00 ns, 2.7000 us/op
+WorkloadWarmup   3: 1 op, 1700.00 ns, 1.7000 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 2600.00 ns, 2.6000 us/op
+WorkloadActual   2: 1 op, 2000.00 ns, 2.0000 us/op
+WorkloadActual   3: 1 op, 1500.00 ns, 1.5000 us/op
+
+// AfterActualRun
+WorkloadResult   1: 1 op, 2450.00 ns, 2.4500 us/op
+WorkloadResult   2: 1 op, 1850.00 ns, 1.8500 us/op
+WorkloadResult   3: 1 op, 1350.00 ns, 1.3500 us/op
+// GC:  0 0 0 440 1
+// Threading:  0 0 1
+
+// AfterAll
+// Benchmark Process 46624 has exited with code 0.
+
+Mean = 1.883 μs, StdErr = 0.318 μs (16.88%), N = 3, StdDev = 0.551 μs
+Min = 1.350 μs, Q1 = 1.600 μs, Median = 1.850 μs, Q3 = 2.150 μs, Max = 2.450 μs
+IQR = 0.550 μs, LowerFence = 0.775 μs, UpperFence = 2.975 μs
+ConfidenceInterval = [-8.165 μs; 11.931 μs] (CI 99.9%), Margin = 10.048 μs (533.51% of Mean)
+Skewness = 0.06, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 6 (75.0%) benchmark(s) to run. Estimated finish 2026-05-28 22:50 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.TryWrite_Full: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 6d617877-bafc-497e-8e43-f801e2df7156.dll --anonymousPipes 1956 1908 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.TryWrite_Full(Capacity: 1)" --job ShortRun --benchmarkId 2 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 169000.00 ns, 169.0000 us/op
+WorkloadJitting  1: 1 op, 154100.00 ns, 154.1000 us/op
+
+OverheadWarmup   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   2: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   5: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   6: 1 op, 200.00 ns, 200.0000 ns/op
+
+OverheadActual   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   2: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   3: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   4: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   5: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   6: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   7: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   8: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   9: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  10: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  11: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  12: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  13: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  14: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  15: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  16: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  17: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  18: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  19: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  20: 1 op, 200.00 ns, 200.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 400.00 ns, 400.0000 ns/op
+WorkloadWarmup   2: 1 op, 400.00 ns, 400.0000 ns/op
+WorkloadWarmup   3: 1 op, 300.00 ns, 300.0000 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 500.00 ns, 500.0000 ns/op
+WorkloadActual   2: 1 op, 600.00 ns, 600.0000 ns/op
+WorkloadActual   3: 1 op, 400.00 ns, 400.0000 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 1 op, 400.00 ns, 400.0000 ns/op
+WorkloadResult   2: 1 op, 500.00 ns, 500.0000 ns/op
+WorkloadResult   3: 1 op, 300.00 ns, 300.0000 ns/op
+// GC:  0 0 0 64 1
+// Threading:  0 0 1
+
+// AfterAll
+// Benchmark Process 51832 has exited with code 0.
+
+Mean = 400.000 ns, StdErr = 57.735 ns (14.43%), N = 3, StdDev = 100.000 ns
+Min = 300.000 ns, Q1 = 350.000 ns, Median = 400.000 ns, Q3 = 450.000 ns, Max = 500.000 ns
+IQR = 100.000 ns, LowerFence = 200.000 ns, UpperFence = 600.000 ns
+ConfidenceInterval = [-1,424.372 ns; 2,224.372 ns] (CI 99.9%), Margin = 1,824.372 ns (456.09% of Mean)
+Skewness = 0, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 5 (62.5%) benchmark(s) to run. Estimated finish 2026-05-28 22:50 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.WriteAsync_FullWithConsumer: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 6d617877-bafc-497e-8e43-f801e2df7156.dll --anonymousPipes 1996 2004 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.WriteAsync_FullWithConsumer(Capacity: 1)" --job ShortRun --benchmarkId 3 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 166900.00 ns, 166.9000 us/op
+WorkloadJitting  1: 1 op, 5239400.00 ns, 5.2394 ms/op
+
+OverheadWarmup   1: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadWarmup   2: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   3: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   5: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   6: 1 op, 100.00 ns, 100.0000 ns/op
+
+OverheadActual   1: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   3: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   5: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadActual   6: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   7: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   8: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   9: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  10: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  11: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadActual  12: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  13: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  14: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  15: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  16: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  17: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  18: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  19: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  20: 1 op, 200.00 ns, 200.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 76100.00 ns, 76.1000 us/op
+WorkloadWarmup   2: 1 op, 35500.00 ns, 35.5000 us/op
+WorkloadWarmup   3: 1 op, 27600.00 ns, 27.6000 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 25700.00 ns, 25.7000 us/op
+WorkloadActual   2: 1 op, 23500.00 ns, 23.5000 us/op
+WorkloadActual   3: 1 op, 20100.00 ns, 20.1000 us/op
+
+// AfterActualRun
+WorkloadResult   1: 1 op, 25500.00 ns, 25.5000 us/op
+WorkloadResult   2: 1 op, 23300.00 ns, 23.3000 us/op
+WorkloadResult   3: 1 op, 19900.00 ns, 19.9000 us/op
+// GC:  0 0 0 1280 1
+// Threading:  2 0 1
+
+// AfterAll
+// Benchmark Process 58440 has exited with code 0.
+
+Mean = 22.900 μs, StdErr = 1.629 μs (7.11%), N = 3, StdDev = 2.821 μs
+Min = 19.900 μs, Q1 = 21.600 μs, Median = 23.300 μs, Q3 = 24.400 μs, Max = 25.500 μs
+IQR = 2.800 μs, LowerFence = 17.400 μs, UpperFence = 28.600 μs
+ConfidenceInterval = [-28.572 μs; 74.372 μs] (CI 99.9%), Margin = 51.472 μs (224.77% of Mean)
+Skewness = -0.14, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 4 (50.0%) benchmark(s) to run. Estimated finish 2026-05-28 22:50 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.TryWrite_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 6d617877-bafc-497e-8e43-f801e2df7156.dll --anonymousPipes 2016 2032 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.TryWrite_Empty(Capacity: 128)" --job ShortRun --benchmarkId 4 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 170800.00 ns, 170.8000 us/op
+WorkloadJitting  1: 1 op, 171900.00 ns, 171.9000 us/op
+
+OverheadWarmup   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   3: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   5: 1 op, 100.00 ns, 100.0000 ns/op
+
+OverheadActual   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   5: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   6: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   7: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   8: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   9: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  10: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  11: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  12: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  13: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  14: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  15: 1 op, 100.00 ns, 100.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 1200.00 ns, 1.2000 us/op
+WorkloadWarmup   2: 1 op, 800.00 ns, 800.0000 ns/op
+WorkloadWarmup   3: 1 op, 1000.00 ns, 1.0000 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 1500.00 ns, 1.5000 us/op
+WorkloadActual   2: 1 op, 1100.00 ns, 1.1000 us/op
+WorkloadActual   3: 1 op, 1300.00 ns, 1.3000 us/op
+
+// AfterActualRun
+WorkloadResult   1: 1 op, 1400.00 ns, 1.4000 us/op
+WorkloadResult   2: 1 op, 1000.00 ns, 1.0000 us/op
+WorkloadResult   3: 1 op, 1200.00 ns, 1.2000 us/op
+// GC:  0 0 0 104 1
+// Threading:  0 0 1
+
+// AfterAll
+// Benchmark Process 33812 has exited with code 0.
+
+Mean = 1.200 μs, StdErr = 0.115 μs (9.62%), N = 3, StdDev = 0.200 μs
+Min = 1.000 μs, Q1 = 1.100 μs, Median = 1.200 μs, Q3 = 1.300 μs, Max = 1.400 μs
+IQR = 0.200 μs, LowerFence = 0.800 μs, UpperFence = 1.600 μs
+ConfidenceInterval = [-2.449 μs; 4.849 μs] (CI 99.9%), Margin = 3.649 μs (304.06% of Mean)
+Skewness = 0, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 3 (37.5%) benchmark(s) to run. Estimated finish 2026-05-28 22:50 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.WriteAsync_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 6d617877-bafc-497e-8e43-f801e2df7156.dll --anonymousPipes 2016 1968 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.WriteAsync_Empty(Capacity: 128)" --job ShortRun --benchmarkId 5 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 172600.00 ns, 172.6000 us/op
+WorkloadJitting  1: 1 op, 1160900.00 ns, 1.1609 ms/op
+
+OverheadWarmup   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   4: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadWarmup   5: 1 op, 200.00 ns, 200.0000 ns/op
+
+OverheadActual   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   3: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadActual   4: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   5: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   6: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   7: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   8: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   9: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  10: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  11: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  12: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  13: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  14: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  15: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  16: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  17: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  18: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  19: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  20: 1 op, 200.00 ns, 200.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 2200.00 ns, 2.2000 us/op
+WorkloadWarmup   2: 1 op, 1600.00 ns, 1.6000 us/op
+WorkloadWarmup   3: 1 op, 1600.00 ns, 1.6000 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 2500.00 ns, 2.5000 us/op
+WorkloadActual   2: 1 op, 1600.00 ns, 1.6000 us/op
+WorkloadActual   3: 1 op, 1500.00 ns, 1.5000 us/op
+
+// AfterActualRun
+WorkloadResult   1: 1 op, 2300.00 ns, 2.3000 us/op
+WorkloadResult   2: 1 op, 1400.00 ns, 1.4000 us/op
+WorkloadResult   3: 1 op, 1300.00 ns, 1.3000 us/op
+// GC:  0 0 0 104 1
+// Threading:  0 0 1
+
+// AfterAll
+// Benchmark Process 4508 has exited with code 0.
+
+Mean = 1.667 μs, StdErr = 0.318 μs (19.08%), N = 3, StdDev = 0.551 μs
+Min = 1.300 μs, Q1 = 1.350 μs, Median = 1.400 μs, Q3 = 1.850 μs, Max = 2.300 μs
+IQR = 0.500 μs, LowerFence = 0.600 μs, UpperFence = 2.600 μs
+ConfidenceInterval = [-8.381 μs; 11.715 μs] (CI 99.9%), Margin = 10.048 μs (602.87% of Mean)
+Skewness = 0.37, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 2 (25.0%) benchmark(s) to run. Estimated finish 2026-05-28 22:50 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.TryWrite_Full: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 6d617877-bafc-497e-8e43-f801e2df7156.dll --anonymousPipes 1968 1208 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.TryWrite_Full(Capacity: 128)" --job ShortRun --benchmarkId 6 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 182900.00 ns, 182.9000 us/op
+WorkloadJitting  1: 1 op, 171900.00 ns, 171.9000 us/op
+
+OverheadWarmup   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   5: 1 op, 200.00 ns, 200.0000 ns/op
+
+OverheadActual   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   2: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   4: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   5: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   6: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   7: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   8: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   9: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  10: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  11: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  12: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  13: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  14: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  15: 1 op, 100.00 ns, 100.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 500.00 ns, 500.0000 ns/op
+WorkloadWarmup   2: 1 op, 400.00 ns, 400.0000 ns/op
+WorkloadWarmup   3: 1 op, 400.00 ns, 400.0000 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 400.00 ns, 400.0000 ns/op
+WorkloadActual   2: 1 op, 300.00 ns, 300.0000 ns/op
+WorkloadActual   3: 1 op, 300.00 ns, 300.0000 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 1 op, 300.00 ns, 300.0000 ns/op
+WorkloadResult   2: 1 op, 200.00 ns, 200.0000 ns/op
+WorkloadResult   3: 1 op, 200.00 ns, 200.0000 ns/op
+// GC:  0 0 0 400 1
+// Threading:  0 0 1
+
+// AfterAll
+// Benchmark Process 30640 has exited with code 0.
+
+Mean = 233.333 ns, StdErr = 33.333 ns (14.29%), N = 3, StdDev = 57.735 ns
+Min = 200.000 ns, Q1 = 200.000 ns, Median = 200.000 ns, Q3 = 250.000 ns, Max = 300.000 ns
+IQR = 50.000 ns, LowerFence = 125.000 ns, UpperFence = 325.000 ns
+ConfidenceInterval = [-819.968 ns; 1,286.635 ns] (CI 99.9%), Margin = 1,053.302 ns (451.42% of Mean)
+Skewness = 0.38, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 1 (12.5%) benchmark(s) to run. Estimated finish 2026-05-28 22:50 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ChannelWriteBench.WriteAsync_FullWithConsumer: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet 6d617877-bafc-497e-8e43-f801e2df7156.dll --anonymousPipes 1956 1988 --benchmarkName "MarketDataFeed.Benchmarks.ChannelWriteBench.WriteAsync_FullWithConsumer(Capacity: 128)" --job ShortRun --benchmarkId 7 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\6d617877-bafc-497e-8e43-f801e2df7156\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.14.0
+// Runtime=.NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2,AES,BMI1,BMI2,FMA,LZCNT,PCLMUL,POPCNT,AvxVnni,SERIALIZE VectorSize=256
+// Job: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 179200.00 ns, 179.2000 us/op
+WorkloadJitting  1: 1 op, 4979000.00 ns, 4.9790 ms/op
+
+OverheadWarmup   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   2: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   4: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   5: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   6: 1 op, 200.00 ns, 200.0000 ns/op
+
+OverheadActual   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   5: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   6: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   7: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   8: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual   9: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  10: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  11: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  12: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  13: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  14: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  15: 1 op, 100.00 ns, 100.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 365200.00 ns, 365.2000 us/op
+WorkloadWarmup   2: 1 op, 31900.00 ns, 31.9000 us/op
+WorkloadWarmup   3: 1 op, 18700.00 ns, 18.7000 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 21200.00 ns, 21.2000 us/op
+WorkloadActual   2: 1 op, 25100.00 ns, 25.1000 us/op
+WorkloadActual   3: 1 op, 15300.00 ns, 15.3000 us/op
+
+// AfterActualRun
+WorkloadResult   1: 1 op, 21100.00 ns, 21.1000 us/op
+WorkloadResult   2: 1 op, 25000.00 ns, 25.0000 us/op
+WorkloadResult   3: 1 op, 15200.00 ns, 15.2000 us/op
+// GC:  0 0 0 2728 1
+// Threading:  2 0 1
+
+// AfterAll
+// Benchmark Process 28244 has exited with code 0.
+
+Mean = 20.433 μs, StdErr = 2.849 μs (13.94%), N = 3, StdDev = 4.934 μs
+Min = 15.200 μs, Q1 = 18.150 μs, Median = 21.100 μs, Q3 = 23.050 μs, Max = 25.000 μs
+IQR = 4.900 μs, LowerFence = 10.800 μs, UpperFence = 30.400 μs
+ConfidenceInterval = [-69.579 μs; 110.446 μs] (CI 99.9%), Margin = 90.013 μs (440.52% of Mean)
+Skewness = -0.13, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-05-28 22:50 (0h 0m from now) **
+Successfully reverted power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.ChannelWriteBench-report.csv
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.ChannelWriteBench-report-github.md
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.ChannelWriteBench-report.html
+
+// * Detailed results *
+ChannelWriteBench.TryWrite_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+Runtime = .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2; GC = Concurrent Workstation
+Mean = 1.200 μs, StdErr = 0.153 μs (12.73%), N = 3, StdDev = 0.265 μs
+Min = 0.900 μs, Q1 = 1.100 μs, Median = 1.300 μs, Q3 = 1.350 μs, Max = 1.400 μs
+IQR = 0.250 μs, LowerFence = 0.725 μs, UpperFence = 1.725 μs
+ConfidenceInterval = [-3.627 μs; 6.027 μs] (CI 99.9%), Margin = 4.827 μs (402.24% of Mean)
+Skewness = -0.32, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[0.659 μs ; 1.109 μs) | @
+[1.109 μs ; 1.641 μs) | @@
+---------------------------------------------------
+
+ChannelWriteBench.WriteAsync_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+Runtime = .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2; GC = Concurrent Workstation
+Mean = 1.883 μs, StdErr = 0.318 μs (16.88%), N = 3, StdDev = 0.551 μs
+Min = 1.350 μs, Q1 = 1.600 μs, Median = 1.850 μs, Q3 = 2.150 μs, Max = 2.450 μs
+IQR = 0.550 μs, LowerFence = 0.775 μs, UpperFence = 2.975 μs
+ConfidenceInterval = [-8.165 μs; 11.931 μs] (CI 99.9%), Margin = 10.048 μs (533.51% of Mean)
+Skewness = 0.06, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[1.099 μs ; 2.101 μs) | @@
+[2.101 μs ; 2.951 μs) | @
+---------------------------------------------------
+
+ChannelWriteBench.TryWrite_Full: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+Runtime = .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2; GC = Concurrent Workstation
+Mean = 400.000 ns, StdErr = 57.735 ns (14.43%), N = 3, StdDev = 100.000 ns
+Min = 300.000 ns, Q1 = 350.000 ns, Median = 400.000 ns, Q3 = 450.000 ns, Max = 500.000 ns
+IQR = 100.000 ns, LowerFence = 200.000 ns, UpperFence = 600.000 ns
+ConfidenceInterval = [-1,424.372 ns; 2,224.372 ns] (CI 99.9%), Margin = 1,824.372 ns (456.09% of Mean)
+Skewness = 0, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[258.996 ns ; 441.004 ns) | @@
+[441.004 ns ; 591.004 ns) | @
+---------------------------------------------------
+
+ChannelWriteBench.WriteAsync_FullWithConsumer: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=1]
+Runtime = .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2; GC = Concurrent Workstation
+Mean = 22.900 μs, StdErr = 1.629 μs (7.11%), N = 3, StdDev = 2.821 μs
+Min = 19.900 μs, Q1 = 21.600 μs, Median = 23.300 μs, Q3 = 24.400 μs, Max = 25.500 μs
+IQR = 2.800 μs, LowerFence = 17.400 μs, UpperFence = 28.600 μs
+ConfidenceInterval = [-28.572 μs; 74.372 μs] (CI 99.9%), Margin = 51.472 μs (224.77% of Mean)
+Skewness = -0.14, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[17.332 μs ; 21.832 μs) | @
+[21.832 μs ; 26.968 μs) | @@
+---------------------------------------------------
+
+ChannelWriteBench.TryWrite_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+Runtime = .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2; GC = Concurrent Workstation
+Mean = 1.200 μs, StdErr = 0.115 μs (9.62%), N = 3, StdDev = 0.200 μs
+Min = 1.000 μs, Q1 = 1.100 μs, Median = 1.200 μs, Q3 = 1.300 μs, Max = 1.400 μs
+IQR = 0.200 μs, LowerFence = 0.800 μs, UpperFence = 1.600 μs
+ConfidenceInterval = [-2.449 μs; 4.849 μs] (CI 99.9%), Margin = 3.649 μs (304.06% of Mean)
+Skewness = 0, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[0.918 μs ; 1.282 μs) | @@
+[1.282 μs ; 1.582 μs) | @
+---------------------------------------------------
+
+ChannelWriteBench.WriteAsync_Empty: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+Runtime = .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2; GC = Concurrent Workstation
+Mean = 1.667 μs, StdErr = 0.318 μs (19.08%), N = 3, StdDev = 0.551 μs
+Min = 1.300 μs, Q1 = 1.350 μs, Median = 1.400 μs, Q3 = 1.850 μs, Max = 2.300 μs
+IQR = 0.500 μs, LowerFence = 0.600 μs, UpperFence = 2.600 μs
+ConfidenceInterval = [-8.381 μs; 11.715 μs] (CI 99.9%), Margin = 10.048 μs (602.87% of Mean)
+Skewness = 0.37, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[1.299 μs ; 2.301 μs) | @@@
+---------------------------------------------------
+
+ChannelWriteBench.TryWrite_Full: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+Runtime = .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2; GC = Concurrent Workstation
+Mean = 233.333 ns, StdErr = 33.333 ns (14.29%), N = 3, StdDev = 57.735 ns
+Min = 200.000 ns, Q1 = 200.000 ns, Median = 200.000 ns, Q3 = 250.000 ns, Max = 300.000 ns
+IQR = 50.000 ns, LowerFence = 125.000 ns, UpperFence = 325.000 ns
+ConfidenceInterval = [-819.968 ns; 1,286.635 ns] (CI 99.9%), Margin = 1,053.302 ns (451.42% of Mean)
+Skewness = 0.38, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[197.459 ns ; 302.541 ns) | @@@
+---------------------------------------------------
+
+ChannelWriteBench.WriteAsync_FullWithConsumer: ShortRun(InvocationCount=1, IterationCount=3, LaunchCount=1, UnrollFactor=1, WarmupCount=3) [Capacity=128]
+Runtime = .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2; GC = Concurrent Workstation
+Mean = 20.433 μs, StdErr = 2.849 μs (13.94%), N = 3, StdDev = 4.934 μs
+Min = 15.200 μs, Q1 = 18.150 μs, Median = 21.100 μs, Q3 = 23.050 μs, Max = 25.000 μs
+IQR = 4.900 μs, LowerFence = 10.800 μs, UpperFence = 30.400 μs
+ConfidenceInterval = [-69.579 μs; 110.446 μs] (CI 99.9%), Margin = 90.013 μs (440.52% of Mean)
+Skewness = -0.13, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[10.710 μs ; 18.560 μs) | @
+[18.560 μs ; 27.540 μs) | @@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.14.0, Windows 11 (10.0.26200.8457)
+13th Gen Intel Core i7-13700, 1 CPU, 24 logical and 16 physical cores
+.NET SDK 10.0.300
+  [Host]   : .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+  ShortRun : .NET 10.0.8 (10.0.826.23019), X64 RyuJIT AVX2
+
+Job=ShortRun  InvocationCount=1  IterationCount=3  
+LaunchCount=1  UnrollFactor=1  WarmupCount=3  
+
+| Method                      | Capacity | Mean        | Error       | StdDev      | Ratio | RatioSD | Allocated | Alloc Ratio |
+|---------------------------- |--------- |------------:|------------:|------------:|------:|--------:|----------:|------------:|
+| TryWrite_Empty              | 1        |  1,200.0 ns |  4,826.8 ns |   264.58 ns |  1.04 |    0.30 |         - |          NA |
+| WriteAsync_Empty            | 1        |  1,883.3 ns | 10,047.9 ns |   550.76 ns |  1.63 |    0.55 |         - |          NA |
+| TryWrite_Full               | 1        |    400.0 ns |  1,824.4 ns |   100.00 ns |  0.35 |    0.11 |         - |          NA |
+| WriteAsync_FullWithConsumer | 1        | 22,900.0 ns | 51,471.9 ns | 2,821.35 ns | 19.81 |    4.78 |         - |          NA |
+|                             |          |             |             |             |       |         |           |             |
+| TryWrite_Empty              | 128      |  1,200.0 ns |  3,648.7 ns |   200.00 ns |  1.02 |    0.21 |         - |          NA |
+| WriteAsync_Empty            | 128      |  1,666.7 ns | 10,047.9 ns |   550.76 ns |  1.42 |    0.46 |         - |          NA |
+| TryWrite_Full               | 128      |    233.3 ns |  1,053.3 ns |    57.74 ns |  0.20 |    0.05 |         - |          NA |
+| WriteAsync_FullWithConsumer | 128      | 20,433.3 ns | 90,012.6 ns | 4,933.90 ns | 17.35 |    4.46 |         - |          NA |
+
+// * Warnings *
+MinIterationTime
+  ChannelWriteBench.TryWrite_Empty: ShortRun              -> The minimum observed iteration time is 1μs which is very small. It's recommended to increase it to at least 100ms using more operations.
+  ChannelWriteBench.WriteAsync_Empty: ShortRun            -> The minimum observed iteration time is 1.5μs which is very small. It's recommended to increase it to at least 100ms using more operations.
+  ChannelWriteBench.TryWrite_Full: ShortRun               -> The minimum observed iteration time is 400ns which is very small. It's recommended to increase it to at least 100ms using more operations.
+  ChannelWriteBench.WriteAsync_FullWithConsumer: ShortRun -> The minimum observed iteration time is 20.1μs which is very small. It's recommended to increase it to at least 100ms using more operations.
+  ChannelWriteBench.TryWrite_Empty: ShortRun              -> The minimum observed iteration time is 1.1μs which is very small. It's recommended to increase it to at least 100ms using more operations.
+  ChannelWriteBench.TryWrite_Full: ShortRun               -> The minimum observed iteration time is 300ns which is very small. It's recommended to increase it to at least 100ms using more operations.
+  ChannelWriteBench.WriteAsync_FullWithConsumer: ShortRun -> The minimum observed iteration time is 15.3μs which is very small. It's recommended to increase it to at least 100ms using more operations.
+
+// * Legends *
+  Capacity    : Value of the 'Capacity' parameter
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 ns        : 1 Nanosecond (0.000000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:02 (2.88 sec), executed benchmarks: 8
+
+Global total time: 00:00:11 (11.32 sec), executed benchmarks: 8
+// * Artifacts cleanup *
+Artifacts cleanup is finished

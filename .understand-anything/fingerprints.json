@@ -1,0 +1,868 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "9a4b34578fc9e1983cef36567cead562176fbdc7",
+  "generatedAt": "2026-06-02T15:48:19.383Z",
+  "files": {
+    "src/MarketDataFeed/AGENTS.md": {
+      "filePath": "src/MarketDataFeed/AGENTS.md",
+      "contentHash": "4ef433fafd91e466bbbd07efad138045c588f818ba871b99f0c3b5f2ba5cc20b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/MarketDataFeed.csproj": {
+      "filePath": "src/MarketDataFeed/MarketDataFeed.csproj",
+      "contentHash": "a2201091d28a32960295b08a8ae7686d67563d27ff1e7b3edad7608687d0113f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "src/MarketDataFeed/appsettings.Development.json": {
+      "filePath": "src/MarketDataFeed/appsettings.Development.json",
+      "contentHash": "ab16b7b75d012475e615a41c21000c9215c6e02cd70b9c2618d25d885aa6ff33",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/appsettings.json": {
+      "filePath": "src/MarketDataFeed/appsettings.json",
+      "contentHash": "ab16b7b75d012475e615a41c21000c9215c6e02cd70b9c2618d25d885aa6ff33",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md": {
+      "filePath": "src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+      "contentHash": "f9b1afe768bfa4d6d441b1f4d122b14e52973bfcd5fdced15a0f67c169e617fd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 646,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/Program.cs": {
+      "filePath": "src/MarketDataFeed/Program.cs",
+      "contentHash": "3901012c05f135d3b80f63cf7f392d6a7b0abd1aafe825c2545748e0a971fcd2",
+      "functions": [
+        {
+          "name": "Main",
+          "params": [
+            "args"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "Program",
+          "methods": [
+            "Main"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "imports": [
+        {
+          "source": "MarketDataFeed.SoupBinTCP",
+          "specifiers": [
+            "SoupBinTCP"
+          ]
+        }
+      ],
+      "exports": [
+        "Main",
+        "Program"
+      ],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/run_quick.csx": {
+      "filePath": "src/MarketDataFeed/run_quick.csx",
+      "contentHash": "8bf2bb01896fb8559135ba4e07f7650c8b9782fcfd3767e5119a92e8a41abc93",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": false
+    },
+    "src/MarketDataFeed/SoupBinTCP/BufferRental.cs": {
+      "filePath": "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "contentHash": "450e114cd731bd4f116a330ad5670d0293586be5ae5cf59d049e3e4635147bea",
+      "functions": [
+        {
+          "name": "AsSpan",
+          "params": [
+            "start"
+          ],
+          "returnType": "ReadOnlySpan<byte>",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "BufferRental",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "BufferRental",
+          "params": [
+            "buffer",
+            "refCount"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "CopyLeftover",
+          "params": [
+            "leftover"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "AddRef",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "Return",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "Dispose",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [
+        {
+          "name": "BufferRental",
+          "methods": [
+            "AsSpan",
+            "BufferRental",
+            "BufferRental",
+            "CopyLeftover",
+            "AddRef",
+            "Return",
+            "Dispose"
+          ],
+          "properties": [
+            "Buffer",
+            "_refCount",
+            "Length",
+            "RemainMemory",
+            "ReadOnlyMemory"
+          ],
+          "exported": true,
+          "lineCount": 70
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Buffers",
+          "specifiers": [
+            "Buffers"
+          ]
+        },
+        {
+          "source": "System.Runtime.CompilerServices",
+          "specifiers": [
+            "CompilerServices"
+          ]
+        }
+      ],
+      "exports": [
+        "Length",
+        "RemainMemory",
+        "ReadOnlyMemory",
+        "AsSpan",
+        "BufferRental",
+        "CopyLeftover",
+        "AddRef",
+        "Return",
+        "Dispose"
+      ],
+      "totalLines": 82,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/SoupBinTCP/Client.cs": {
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "contentHash": "c229c0bbad6de0ad2eb0afbe199d6a41564de26712059865423b76344e326dea",
+      "functions": [
+        {
+          "name": "Client",
+          "params": [
+            "socket",
+            "msgWriter",
+            "logger"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "ReadAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "ValueTask<BufferRental>",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "TryReadPacket",
+          "params": [
+            "remaining",
+            "type",
+            "payload"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "RunHeartbeatAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task",
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "ProcessBuffer",
+          "params": [
+            "buffer",
+            "ct"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 45
+        },
+        {
+          "name": "RunReadLoopAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "ValueTask",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "RunGlimpseAsync",
+          "params": [
+            "host",
+            "port",
+            "user",
+            "pass",
+            "ct"
+          ],
+          "returnType": "ValueTask<long>",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "RunMdfAsync",
+          "params": [
+            "host",
+            "port",
+            "user",
+            "pass",
+            "startSeq",
+            "ct"
+          ],
+          "returnType": "Task<long>",
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "DisposeAsync",
+          "params": [],
+          "returnType": "ValueTask",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "SendLoginAsync",
+          "params": [
+            "user",
+            "pass",
+            "seq",
+            "ct"
+          ],
+          "returnType": "ValueTask",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "BuildPacket",
+          "params": [
+            "type",
+            "payload"
+          ],
+          "returnType": "ReadOnlyMemory<byte>",
+          "exported": false,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "Client",
+          "methods": [
+            "Client",
+            "ReadAsync",
+            "TryReadPacket",
+            "RunHeartbeatAsync",
+            "ProcessBuffer",
+            "RunReadLoopAsync",
+            "RunGlimpseAsync",
+            "RunMdfAsync",
+            "DisposeAsync",
+            "SendLoginAsync",
+            "BuildPacket"
+          ],
+          "properties": [
+            "_socket",
+            "_msgWriter",
+            "_logger",
+            "_disposed",
+            "_startSequence",
+            "_currentSeq",
+            "_buffer"
+          ],
+          "exported": true,
+          "lineCount": 232
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Buffers",
+          "specifiers": [
+            "Buffers"
+          ]
+        },
+        {
+          "source": "System.Buffers.Binary",
+          "specifiers": [
+            "Binary"
+          ]
+        },
+        {
+          "source": "System.Globalization",
+          "specifiers": [
+            "Globalization"
+          ]
+        },
+        {
+          "source": "System.Net.Sockets",
+          "specifiers": [
+            "Sockets"
+          ]
+        },
+        {
+          "source": "System.Runtime.CompilerServices",
+          "specifiers": [
+            "CompilerServices"
+          ]
+        },
+        {
+          "source": "System.Runtime.InteropServices",
+          "specifiers": [
+            "InteropServices"
+          ]
+        },
+        {
+          "source": "System.Text",
+          "specifiers": [
+            "Text"
+          ]
+        },
+        {
+          "source": "System.Threading.Channels",
+          "specifiers": [
+            "Channels"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.Logging",
+          "specifiers": [
+            "Logging"
+          ]
+        }
+      ],
+      "exports": [
+        "Client",
+        "RunGlimpseAsync",
+        "RunMdfAsync",
+        "DisposeAsync"
+      ],
+      "totalLines": 245,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/SoupBinTCP/ConnectManager.cs": {
+      "filePath": "src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "contentHash": "96a039ce4b2d8e131a3c86cb75bd59cee789c2ecc0157392b9a4d8ad4cb9f51f",
+      "functions": [
+        {
+          "name": "ConnectManager",
+          "params": [
+            "options",
+            "msgWriter",
+            "logger"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "RunAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "CreateClient",
+          "params": [],
+          "returnType": "Client",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "TryGlimpseFallbackAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task<(bool ok, long seq)>",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "ConnectGlimpseAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "ValueTask<long>",
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "TryMdfConnect",
+          "params": [
+            "seq",
+            "ct"
+          ],
+          "returnType": "Task<(bool ok, long seq)>",
+          "exported": false,
+          "lineCount": 25
+        },
+        {
+          "name": "TryGlimpseConnect",
+          "params": [
+            "ep",
+            "user",
+            "pass",
+            "ct"
+          ],
+          "returnType": "Task<(bool ok, long seq)>",
+          "exported": false,
+          "lineCount": 23
+        }
+      ],
+      "classes": [
+        {
+          "name": "ConnectManager",
+          "methods": [
+            "ConnectManager",
+            "RunAsync",
+            "CreateClient",
+            "TryGlimpseFallbackAsync",
+            "ConnectGlimpseAsync",
+            "TryMdfConnect",
+            "TryGlimpseConnect"
+          ],
+          "properties": [
+            "_options",
+            "_msgWriter",
+            "_logger"
+          ],
+          "exported": true,
+          "lineCount": 129
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Net.Sockets",
+          "specifiers": [
+            "Sockets"
+          ]
+        },
+        {
+          "source": "System.Threading.Channels",
+          "specifiers": [
+            "Channels"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.Logging",
+          "specifiers": [
+            "Logging"
+          ]
+        }
+      ],
+      "exports": [
+        "ConnectManager",
+        "RunAsync"
+      ],
+      "totalLines": 136,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs": {
+      "filePath": "src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "contentHash": "6f7790047557df522e7918ae47885b2fad71071897de0e22de0fe87ff2392cbe",
+      "functions": [
+        {
+          "name": "ItchSubjects",
+          "params": [
+            "stream"
+          ],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "Resolve",
+          "params": [
+            "msgType"
+          ],
+          "returnType": "string?",
+          "exported": true,
+          "lineCount": 30
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItchSubjects",
+          "methods": [
+            "ItchSubjects",
+            "Resolve"
+          ],
+          "properties": [
+            "Seconds",
+            "OrderBookDirectory",
+            "ExchangeDirectory",
+            "MarketDirectory",
+            "ComboLegDirectory",
+            "TickSizeTable",
+            "PriceLimit",
+            "SystemEvent",
+            "OrderBookState",
+            "HaltInfo",
+            "MarketByPrice",
+            "EquilibriumPrice",
+            "TradeTicker",
+            "TradeStatistics",
+            "Inav",
+            "IndexPrice",
+            "MarketStatistic",
+            "ReferencePrice",
+            "OpenInterest",
+            "EndOfSnapshot",
+            "Unknown"
+          ],
+          "exported": true,
+          "lineCount": 94
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "Seconds",
+        "OrderBookDirectory",
+        "ExchangeDirectory",
+        "MarketDirectory",
+        "ComboLegDirectory",
+        "TickSizeTable",
+        "PriceLimit",
+        "SystemEvent",
+        "OrderBookState",
+        "HaltInfo",
+        "MarketByPrice",
+        "EquilibriumPrice",
+        "TradeTicker",
+        "TradeStatistics",
+        "Inav",
+        "IndexPrice",
+        "MarketStatistic",
+        "ReferencePrice",
+        "OpenInterest",
+        "EndOfSnapshot",
+        "Unknown",
+        "ItchSubjects",
+        "Resolve"
+      ],
+      "totalLines": 102,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs": {
+      "filePath": "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "contentHash": "1388705b58baafea2072bbf482f4c20ee2b1acbe559d10c541a2664f55f0ae10",
+      "functions": [
+        {
+          "name": "NatsPublisher",
+          "params": [
+            "options",
+            "subjects",
+            "logger",
+            "ct"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "NatsPublisher",
+          "params": [
+            "js",
+            "subjects",
+            "logger"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "ProcessMessagesAsync",
+          "params": [
+            "ct"
+          ],
+          "returnType": "Task",
+          "exported": false,
+          "lineCount": 68
+        },
+        {
+          "name": "ProcessFutureAsync",
+          "params": [
+            "cancellationToken"
+          ],
+          "returnType": "Task",
+          "exported": false,
+          "lineCount": 30
+        },
+        {
+          "name": "DisposeAsync",
+          "params": [],
+          "returnType": "ValueTask",
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "NatsPublisher",
+          "methods": [
+            "NatsPublisher",
+            "NatsPublisher",
+            "ProcessMessagesAsync",
+            "ProcessFutureAsync",
+            "DisposeAsync"
+          ],
+          "properties": [
+            "_connection",
+            "_js",
+            "_subjects",
+            "_logger",
+            "_disposed",
+            "_channel",
+            "_processFutureTask",
+            "_msgChannel",
+            "_processMsgTask",
+            "Writer"
+          ],
+          "exported": true,
+          "lineCount": 180
+        }
+      ],
+      "imports": [
+        {
+          "source": "System.Threading.Channels",
+          "specifiers": [
+            "Channels"
+          ]
+        },
+        {
+          "source": "NATS.Client.Core",
+          "specifiers": [
+            "Core"
+          ]
+        },
+        {
+          "source": "NATS.Client.JetStream",
+          "specifiers": [
+            "JetStream"
+          ]
+        },
+        {
+          "source": "Microsoft.Extensions.Logging",
+          "specifiers": [
+            "Logging"
+          ]
+        },
+        {
+          "source": "NATS.Net",
+          "specifiers": [
+            "Net"
+          ]
+        }
+      ],
+      "exports": [
+        "Writer",
+        "NatsPublisher",
+        "DisposeAsync"
+      ],
+      "totalLines": 197,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/SoupBinTCP/Options.cs": {
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "contentHash": "3956ee66b37475b8cba263f1b838f914610078af9383927fbce99f99b0e9a97a",
+      "functions": [
+        {
+          "name": "FromEnv",
+          "params": [],
+          "returnType": "Options",
+          "exported": true,
+          "lineCount": 36
+        }
+      ],
+      "classes": [
+        {
+          "name": "Options",
+          "methods": [
+            "FromEnv"
+          ],
+          "properties": [
+            "GlimpseEndpoints",
+            "GlimpseUser",
+            "GlimpsePass",
+            "MdfEndpoints",
+            "MdfUser",
+            "MdfPass",
+            "NatsUrl",
+            "NatsStream",
+            "ReconnectDelayMs",
+            "SocketBufferSize"
+          ],
+          "exported": true,
+          "lineCount": 52
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "GlimpseEndpoints",
+        "GlimpseUser",
+        "GlimpsePass",
+        "MdfEndpoints",
+        "MdfUser",
+        "MdfPass",
+        "NatsUrl",
+        "NatsStream",
+        "ReconnectDelayMs",
+        "SocketBufferSize",
+        "FromEnv",
+        "Options"
+      ],
+      "totalLines": 57,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/SoupBinTCP/PacketSlice.cs": {
+      "filePath": "src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "contentHash": "4bbaa0812d3d19e79a7ef2acf9299d5c60ef17f366846e9cffc721555169c3fd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "src/MarketDataFeed/Worker.cs": {
+      "filePath": "src/MarketDataFeed/Worker.cs",
+      "contentHash": "f560988b9acfd0f1e24554ad8f90af25d73b04c959849bf522f7b0ec61bb794a",
+      "functions": [
+        {
+          "name": "Worker",
+          "params": [
+            "options",
+            "loggerFactory",
+            "logger"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "ExecuteAsync",
+          "params": [
+            "stoppingToken"
+          ],
+          "returnType": "Task",
+          "exported": false,
+          "lineCount": 23
+        }
+      ],
+      "classes": [
+        {
+          "name": "Worker",
+          "methods": [
+            "Worker",
+            "ExecuteAsync"
+          ],
+          "properties": [
+            "_options",
+            "_loggerFactory",
+            "_logger"
+          ],
+          "exported": true,
+          "lineCount": 41
+        }
+      ],
+      "imports": [
+        {
+          "source": "MarketDataFeed.SoupBinTCP",
+          "specifiers": [
+            "SoupBinTCP"
+          ]
+        }
+      ],
+      "exports": [
+        "Worker",
+        "Worker"
+      ],
+      "totalLines": 46,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

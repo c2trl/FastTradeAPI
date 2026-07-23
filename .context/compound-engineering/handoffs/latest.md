@@ -1,57 +1,51 @@
 ## Current Task
-Continue from 02-plan to 03-work.
+Continue from code-review to implementation.
 
 ## Hot Context
+- src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs
+- src/MarketDataFeed/SoupBinTCP/BufferRental.cs
+- test/MarketDataFeed.Tests/NatsPublisherTests.cs
 - docs/plans/soupbintcp-set-client.md
-- docs/brainstorms/soupbintcp-set-client.md
-- src/MarketDataFeed/AGENTS.md
-- src/MarketDataFeed/Program.cs
-- src/MarketDataFeed/Worker.cs
 
 ## Current Truth
-- Plan has 7 TDD-gated implementation units
-- BufferRental: plain int RefCount, volatile ProducerDone, Interlocked.Exchange guard on Return
-- SetItchClient merges Glimpse+MDF in single state machine
-- NATS subjects pre-computed in ItchSubjects class + switch on byte
-- Unknown ITCH type → log warning + drop (not publish)
-- Channel capacity 1000, backpressure to socket read
-- Reconnect: MDF-first with last seq → Glimpse fallback
-- Missing config → crash at startup
-- 64KB socket buffer tunable via SOCKET_BUFFER_SIZE
+- BufferRental.cs at 100% line+branch coverage
+- NatsPublisher.cs unchanged — original code with test-only ctor hack
+- Generic struct proxy pattern agreed for NatsPublisher rewrite
+- Options.cs: required properties, no defaults, env-only fallbacks
+- ConnectManager.cs BufferSize→PacketBufferSize fixed
+- 73 tests pass, BufferRental 100% covered
 
 ## Verified Facts
-- Current stage: 02-plan
-- Next stage: 03-work
+- Current stage: code-review
+- Next stage: implementation
 
 ## Invalidated Assumptions
-- N/A
+- INatsConnection interface call cost matters for hot path — it doesn't, only DisposeAsync (cold)
+- Generic constraint with class type eliminates dispatch — false, reference type generic shares code, still virtual dispatch
+- PublishConcurrentAsync is network I/O — false, it's memcpy to NATS ring buffer ~100ns
 
 ## Open Decisions
-- N/A
+- Apply generic struct proxy pattern to NatsPublisher.cs — user will trigger when ready
+- Add proxy pattern to AGENTS.md when applied
 
 ## Active Files
+- src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs
+- src/MarketDataFeed/SoupBinTCP/BufferRental.cs
+- test/MarketDataFeed.Tests/NatsPublisherTests.cs
 - docs/plans/soupbintcp-set-client.md
-- docs/brainstorms/soupbintcp-set-client.md
-- src/MarketDataFeed/AGENTS.md
-- src/MarketDataFeed/Program.cs
-- src/MarketDataFeed/Worker.cs
 
 ## Active Rules
-- TDD gates: RED→GREEN→REFACTOR for every unit
-- Zero-alloc hot path: ArrayPool, BufferRental, PacketSlice struct, Channel
-- BufferRental: plain int RefCount, volatile ProducerDone, Interlocked.Exchange guard on Return
-- Pre-compute subjects, switch on byte — unknown type = log+drop, no string alloc in hot path
+- N/A
 
 ## Recently Accessed Files
+- src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs
+- src/MarketDataFeed/SoupBinTCP/BufferRental.cs
+- test/MarketDataFeed.Tests/NatsPublisherTests.cs
 - docs/plans/soupbintcp-set-client.md
-- docs/brainstorms/soupbintcp-set-client.md
-- src/MarketDataFeed/AGENTS.md
-- src/MarketDataFeed/Program.cs
-- src/MarketDataFeed/Worker.cs
 
 ## Artifacts
-- brainstorm: docs/brainstorms/soupbintcp-set-client.md
-- plan: docs/plans/soupbintcp-set-client.md
+- review: code review completed - 64+12 tests pass, BufferRental 100% coverage
+- nats-publisher-design: generic struct proxy pattern agreed, not yet applied
 
 ## Current Blocker
 - N/A
@@ -66,4 +60,4 @@ Continue from 02-plan to 03-work.
 - Do not reload full history unless the handoff lacks required evidence.
 
 ## Next Minimal Step
-- /skill:03-work
+- /skill:implementation

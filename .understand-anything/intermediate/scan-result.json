@@ -1,0 +1,113 @@
+{
+  "scriptCompleted": true,
+  "files": [
+    {
+      "path": "src/MarketDataFeed/AGENTS.md",
+      "language": "markdown",
+      "sizeLines": 13,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "src/MarketDataFeed/appsettings.Development.json",
+      "language": "json",
+      "sizeLines": 8,
+      "fileCategory": "config"
+    },
+    {
+      "path": "src/MarketDataFeed/appsettings.json",
+      "language": "json",
+      "sizeLines": 8,
+      "fileCategory": "config"
+    },
+    {
+      "path": "src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+      "language": "markdown",
+      "sizeLines": 645,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "src/MarketDataFeed/MarketDataFeed.csproj",
+      "language": "csproj",
+      "sizeLines": 20,
+      "fileCategory": "config"
+    },
+    {
+      "path": "src/MarketDataFeed/Program.cs",
+      "language": "csharp",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/run_quick.csx",
+      "language": "csx",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "language": "csharp",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "language": "csharp",
+      "sizeLines": 244,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "language": "csharp",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "language": "csharp",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "language": "csharp",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "language": "csharp",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "language": "csharp",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/MarketDataFeed/Worker.cs",
+      "language": "csharp",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    }
+  ],
+  "totalFiles": 15,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "small",
+  "stats": {
+    "filesScanned": 15,
+    "byCategory": {
+      "docs": 2,
+      "config": 3,
+      "code": 10
+    },
+    "byLanguage": {
+      "markdown": 2,
+      "json": 2,
+      "csproj": 1,
+      "csharp": 9,
+      "csx": 1
+    }
+  }
+}

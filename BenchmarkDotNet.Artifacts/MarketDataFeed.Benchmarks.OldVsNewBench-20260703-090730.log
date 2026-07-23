@@ -1,0 +1,225 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 2 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" /p:PublishDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\publish/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1
+// command took 0.9 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" /p:PublishDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\publish/" --output "D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1
+// command took 5.11 sec and exited with 0
+// ***** Done, took 00:00:06 (6.05 sec)   *****
+// Found 2 benchmarks:
+//   OldVsNewBench.Old_PerSliceRefCount: DefaultJob
+//   OldVsNewBench.New_BatchAppendView: DefaultJob
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: OldVsNewBench.Old_PerSliceRefCount: DefaultJob
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet MarketDataFeed.Benchmarks-1.dll --anonymousPipes 1928 1916 --benchmarkName MarketDataFeed.Benchmarks.OldVsNewBench.Old_PerSliceRefCount --job Default --benchmarkId 0 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL,AvxVnni,SERIALIZE VectorSize=256
+// Job: DefaultJob
+
+OverheadJitting  1: 1 op, 107900.00 ns, 107.9000 us/op
+WorkloadJitting  1: 1 op, 65226600.00 ns, 65.2266 ms/op
+
+WorkloadPilot    1: 2 op, 181659200.00 ns, 90.8296 ms/op
+WorkloadPilot    2: 3 op, 169559200.00 ns, 56.5197 ms/op
+WorkloadPilot    3: 4 op, 255287000.00 ns, 63.8218 ms/op
+WorkloadPilot    4: 5 op, 325048600.00 ns, 65.0097 ms/op
+WorkloadPilot    5: 6 op, 444576200.00 ns, 74.0960 ms/op
+WorkloadPilot    6: 7 op, 543790600.00 ns, 77.6844 ms/op
+
+WorkloadWarmup   1: 7 op, 540549600.00 ns, 77.2214 ms/op
+WorkloadWarmup   2: 7 op, 573334900.00 ns, 81.9050 ms/op
+WorkloadWarmup   3: 7 op, 582747100.00 ns, 83.2496 ms/op
+WorkloadWarmup   4: 7 op, 555944900.00 ns, 79.4207 ms/op
+WorkloadWarmup   5: 7 op, 585078400.00 ns, 83.5826 ms/op
+WorkloadWarmup   6: 7 op, 576281700.00 ns, 82.3260 ms/op
+
+// BeforeActualRun
+WorkloadActual   1: 7 op, 553179800.00 ns, 79.0257 ms/op
+WorkloadActual   2: 7 op, 550592100.00 ns, 78.6560 ms/op
+WorkloadActual   3: 7 op, 591552000.00 ns, 84.5074 ms/op
+WorkloadActual   4: 7 op, 583248000.00 ns, 83.3211 ms/op
+WorkloadActual   5: 7 op, 569821300.00 ns, 81.4030 ms/op
+WorkloadActual   6: 7 op, 585838200.00 ns, 83.6912 ms/op
+WorkloadActual   7: 7 op, 598517900.00 ns, 85.5026 ms/op
+WorkloadActual   8: 7 op, 594996000.00 ns, 84.9994 ms/op
+WorkloadActual   9: 7 op, 585752600.00 ns, 83.6789 ms/op
+WorkloadActual  10: 7 op, 580677300.00 ns, 82.9539 ms/op
+WorkloadActual  11: 7 op, 592073800.00 ns, 84.5820 ms/op
+WorkloadActual  12: 7 op, 577890300.00 ns, 82.5558 ms/op
+WorkloadActual  13: 7 op, 586787500.00 ns, 83.8268 ms/op
+WorkloadActual  14: 7 op, 589806900.00 ns, 84.2581 ms/op
+WorkloadActual  15: 7 op, 569600500.00 ns, 81.3715 ms/op
+WorkloadActual  16: 7 op, 590614900.00 ns, 84.3736 ms/op
+WorkloadActual  17: 7 op, 566007700.00 ns, 80.8582 ms/op
+WorkloadActual  18: 7 op, 581866000.00 ns, 83.1237 ms/op
+WorkloadActual  19: 7 op, 558860700.00 ns, 79.8372 ms/op
+WorkloadActual  20: 7 op, 583609200.00 ns, 83.3727 ms/op
+WorkloadActual  21: 7 op, 567925500.00 ns, 81.1322 ms/op
+
+// AfterActualRun
+WorkloadResult   1: 7 op, 553179800.00 ns, 79.0257 ms/op
+WorkloadResult   2: 7 op, 550592100.00 ns, 78.6560 ms/op
+WorkloadResult   3: 7 op, 591552000.00 ns, 84.5074 ms/op
+WorkloadResult   4: 7 op, 583248000.00 ns, 83.3211 ms/op
+WorkloadResult   5: 7 op, 569821300.00 ns, 81.4030 ms/op
+WorkloadResult   6: 7 op, 585838200.00 ns, 83.6912 ms/op
+WorkloadResult   7: 7 op, 598517900.00 ns, 85.5026 ms/op
+WorkloadResult   8: 7 op, 594996000.00 ns, 84.9994 ms/op
+WorkloadResult   9: 7 op, 585752600.00 ns, 83.6789 ms/op
+WorkloadResult  10: 7 op, 580677300.00 ns, 82.9539 ms/op
+WorkloadResult  11: 7 op, 592073800.00 ns, 84.5820 ms/op
+WorkloadResult  12: 7 op, 577890300.00 ns, 82.5558 ms/op
+WorkloadResult  13: 7 op, 586787500.00 ns, 83.8268 ms/op
+WorkloadResult  14: 7 op, 589806900.00 ns, 84.2581 ms/op
+WorkloadResult  15: 7 op, 569600500.00 ns, 81.3715 ms/op
+WorkloadResult  16: 7 op, 590614900.00 ns, 84.3736 ms/op
+WorkloadResult  17: 7 op, 566007700.00 ns, 80.8582 ms/op
+WorkloadResult  18: 7 op, 581866000.00 ns, 83.1237 ms/op
+WorkloadResult  19: 7 op, 558860700.00 ns, 79.8372 ms/op
+WorkloadResult  20: 7 op, 583609200.00 ns, 83.3727 ms/op
+WorkloadResult  21: 7 op, 567925500.00 ns, 81.1322 ms/op
+// GC:  1 0 0 18125432 7
+// Threading:  164436 10 7
+
+// AfterAll
+// Benchmark Process 57480 has exited with code 0.
+
+Mean = 82.716 ms, StdErr = 0.428 ms (0.52%), N = 21, StdDev = 1.960 ms
+Min = 78.656 ms, Q1 = 81.371 ms, Median = 83.321 ms, Q3 = 84.258 ms, Max = 85.503 ms
+IQR = 2.887 ms, LowerFence = 77.042 ms, UpperFence = 88.588 ms
+ConfidenceInterval = [81.069 ms; 84.362 ms] (CI 99.9%), Margin = 1.646 ms (1.99% of Mean)
+Skewness = -0.62, Kurtosis = 2.18, MValue = 2
+
+// ** Remained 1 (50.0%) benchmark(s) to run. Estimated finish 2026-07-03 9:08 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: OldVsNewBench.New_BatchAppendView: DefaultJob
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet MarketDataFeed.Benchmarks-1.dll --anonymousPipes 1760 1420 --benchmarkName MarketDataFeed.Benchmarks.OldVsNewBench.New_BatchAppendView --job Default --benchmarkId 1 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL,AvxVnni,SERIALIZE VectorSize=256
+// Job: DefaultJob
+
+OverheadJitting  1: 1 op, 108800.00 ns, 108.8000 us/op
+
+System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.ArgumentOutOfRangeException: Specified argument was out of the range of valid values.
+   at System.MemoryExtensions.AsMemory[T](T[] array, Int32 start, Int32 length)
+   at MarketDataFeed.Benchmarks.OldVsNewBench.<>c__DisplayClass9_0.<<New_BatchAppendView>b__0>d.MoveNext() in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\OldVsNewBench.cs:line 145
+--- End of stack trace from previous location ---
+   at MarketDataFeed.Benchmarks.OldVsNewBench.New_BatchAppendView() in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\OldVsNewBench.cs:line 176
+   at BenchmarkDotNet.Helpers.AwaitHelper.GetResult(Task task)
+   at BenchmarkDotNet.Autogenerated.Runnable_1.<.ctor>b__3_3() in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\MarketDataFeed.Benchmarks-1.notcs:line 389
+   at BenchmarkDotNet.Autogenerated.Runnable_1.WorkloadActionNoUnroll(Int64 invokeCount) in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\MarketDataFeed.Benchmarks-1.notcs:line 503
+   at BenchmarkDotNet.Engines.Engine.Measure(Action`1 action, Int64 invokeCount)
+   at BenchmarkDotNet.Engines.Engine.RunIteration(IterationData data)
+   at BenchmarkDotNet.Engines.EngineFactory.Jit(Engine engine, Int32 jitIndex, Int32 invokeCount, Int32 unrollFactor)
+   at BenchmarkDotNet.Engines.EngineFactory.CreateReadyToRun(EngineParameters engineParameters)
+   at BenchmarkDotNet.Autogenerated.Runnable_1.Run(IHost host, String benchmarkName) in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\MarketDataFeed.Benchmarks-1.notcs:line 368
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+   --- End of inner exception stack trace ---
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Reflection.MethodBase.Invoke(Object obj, Object[] parameters)
+   at BenchmarkDotNet.Autogenerated.UniqueProgramName.AfterAssemblyLoadingAttached(String[] args) in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\MarketDataFeed.Benchmarks-1.notcs:line 57
+// AfterAll
+No Workload Results were obtained from the run.
+// Benchmark Process 58060 has exited with code -1.
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-07-03 9:07 (0h 0m from now) **
+Successfully reverted power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.OldVsNewBench-report.csv
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.OldVsNewBench-report-github.md
+  BenchmarkDotNet.Artifacts\results\MarketDataFeed.Benchmarks.OldVsNewBench-report.html
+
+// * Detailed results *
+OldVsNewBench.Old_PerSliceRefCount: DefaultJob
+Runtime = .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 82.716 ms, StdErr = 0.428 ms (0.52%), N = 21, StdDev = 1.960 ms
+Min = 78.656 ms, Q1 = 81.371 ms, Median = 83.321 ms, Q3 = 84.258 ms, Max = 85.503 ms
+IQR = 2.887 ms, LowerFence = 77.042 ms, UpperFence = 88.588 ms
+ConfidenceInterval = [81.069 ms; 84.362 ms] (CI 99.9%), Margin = 1.646 ms (1.99% of Mean)
+Skewness = -0.62, Kurtosis = 2.18, MValue = 2
+-------------------- Histogram --------------------
+[77.724 ms ; 79.688 ms) | @@
+[79.688 ms ; 81.553 ms) | @@@@@
+[81.553 ms ; 84.700 ms) | @@@@@@@@@@@@
+[84.700 ms ; 86.435 ms) | @@
+---------------------------------------------------
+
+OldVsNewBench.New_BatchAppendView: DefaultJob
+Runtime = .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+There are not any results runs
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8655/25H2/2025Update/HudsonValley2)
+13th Gen Intel Core i7-13700 2.10GHz, 1 CPU, 24 logical and 16 physical cores
+.NET SDK 10.0.301
+  [Host]     : .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v3
+
+
+| Method               | Mean     | Error    | StdDev   | Ratio | RatioSD | Gen0     | Allocated | Alloc Ratio |
+|--------------------- |---------:|---------:|---------:|------:|--------:|---------:|----------:|------------:|
+| Old_PerSliceRefCount | 82.72 ms | 1.646 ms | 1.960 ms |  1.00 |    0.03 | 142.8571 |   2.47 MB |        1.00 |
+| New_BatchAppendView  |       NA |       NA |       NA |     ? |       ? |       NA |        NA |           ? |
+
+Benchmarks with issues:
+  OldVsNewBench.New_BatchAppendView: DefaultJob
+
+// * Warnings *
+BaselineCustomAnalyzer
+  Summary -> A question mark '?' symbol indicates that it was not possible to compute the (Ratio, RatioSD, Alloc Ratio) column(s) because the baseline or benchmark could not be found, or the baseline value is too close to zero.
+Environment
+  Summary -> Detected error exit code from one of the benchmarks. It might be caused by following antivirus software:
+        - Sophos Intercept X (C:\Program Files\Sophos\Endpoint Defense\SEDcli.exe)
+        - Sophos Intercept X (C:\Program Files\Sophos\Endpoint Defense\SEDcli.exe)
+        - Windows Defender (windowsdefender://)
+        - Sophos Intercept X (C:\Program Files\Sophos\Endpoint Defense\SEDcli.exe)
+        - Sophos Intercept X (C:\Program Files\Sophos\Endpoint Defense\SEDcli.exe)
+        - Sophos Intercept X (C:\Program Files\Sophos\Endpoint Defense\SEDcli.exe)
+Use InProcessEmitToolchain or InProcessNoEmitToolchain to avoid new process creation.
+
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Gen0        : GC Generation 0 collects per 1000 operations
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 ms        : 1 Millisecond (0.001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:19 (19.07 sec), executed benchmarks: 2
+
+Global total time: 00:00:26 (26.16 sec), executed benchmarks: 2
+// * Artifacts cleanup *
+Artifacts cleanup is finished

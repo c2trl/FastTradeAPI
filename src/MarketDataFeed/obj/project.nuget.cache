@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "MYAaisOXQCc=",
+  "dgSpecHash": "ZBhrXZP1EZE=",
   "success": true,
   "projectFilePath": "D:\\Projects\\FastTradeAPI\\src\\MarketDataFeed\\MarketDataFeed.csproj",
   "expectedPackageFiles": [
@@ -31,6 +31,17 @@
     "C:\\Users\\peerapol.a\\.nuget\\packages\\microsoft.extensions.options\\10.0.8\\microsoft.extensions.options.10.0.8.nupkg.sha512",
     "C:\\Users\\peerapol.a\\.nuget\\packages\\microsoft.extensions.options.configurationextensions\\10.0.8\\microsoft.extensions.options.configurationextensions.10.0.8.nupkg.sha512",
     "C:\\Users\\peerapol.a\\.nuget\\packages\\microsoft.extensions.primitives\\10.0.8\\microsoft.extensions.primitives.10.0.8.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.abstractions\\2.8.1\\nats.client.abstractions.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.core\\2.8.1\\nats.client.core.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.hosting\\2.8.1\\nats.client.hosting.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.jetstream\\2.8.1\\nats.client.jetstream.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.keyvaluestore\\2.8.1\\nats.client.keyvaluestore.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.objectstore\\2.8.1\\nats.client.objectstore.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.serializers.json\\2.8.1\\nats.client.serializers.json.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.services\\2.8.1\\nats.client.services.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.client.simplified\\2.8.1\\nats.client.simplified.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.net\\2.8.1\\nats.net.2.8.1.nupkg.sha512",
+    "C:\\Users\\peerapol.a\\.nuget\\packages\\nats.nkeys\\1.0.1\\nats.nkeys.1.0.1.nupkg.sha512",
     "C:\\Users\\peerapol.a\\.nuget\\packages\\system.diagnostics.eventlog\\10.0.8\\system.diagnostics.eventlog.10.0.8.nupkg.sha512"
   ],
   "logs": []

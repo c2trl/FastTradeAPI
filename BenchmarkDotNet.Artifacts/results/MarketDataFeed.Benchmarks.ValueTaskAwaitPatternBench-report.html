@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>MarketDataFeed.Benchmarks.ValueTaskAwaitPatternBench-20260608-135205</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8457/25H2/2025Update/HudsonValley2)
+13th Gen Intel Core i7-13700 2.10GHz, 1 CPU, 24 logical and 16 physical cores
+.NET SDK 10.0.300
+  [Host]     : .NET 10.0.8 (10.0.8, 10.0.826.23019), X64 RyuJIT x86-64-v3
+  Job-CNUJVU : .NET 10.0.8 (10.0.8, 10.0.826.23019), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code>InvocationCount=1  UnrollFactor=1  
+</code></pre>
+
+<table>
+<thead><tr><th>Method             </th><th>Categories</th><th>SyncRatio</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>SimpleAwait</td><td>AwaitPattern</td><td>0</td><td>477.03 ms</td><td>9.536 ms</td><td>8.920 ms</td><td>1.00</td><td>0.03</td><td>6000.0000</td><td>104000184 B</td><td>1.00</td>
+</tr><tr><td>OptimizedIsCompletedCheck</td><td>AwaitPattern</td><td>0</td><td>473.23 ms</td><td>9.199 ms</td><td>9.447 ms</td><td>0.99</td><td>0.03</td><td>6000.0000</td><td>104000184 B</td><td>1.00</td>
+</tr><tr><td>SimpleAwait</td><td>AwaitPattern</td><td>25</td><td>366.21 ms</td><td>3.445 ms</td><td>3.222 ms</td><td>1.00</td><td>0.01</td><td>5000.0000</td><td>78000184 B</td><td>1.00</td>
+</tr><tr><td>OptimizedIsCompletedCheck</td><td>AwaitPattern</td><td>25</td><td>365.34 ms</td><td>6.786 ms</td><td>6.348 ms</td><td>1.00</td><td>0.02</td><td>5000.0000</td><td>78000184 B</td><td>1.00</td>
+</tr><tr><td>SimpleAwait</td><td>AwaitPattern</td><td>50</td><td>244.59 ms</td><td>4.838 ms</td><td>5.377 ms</td><td>1.00</td><td>0.03</td><td>3000.0000</td><td>52000184 B</td><td>1.00</td>
+</tr><tr><td>OptimizedIsCompletedCheck</td><td>AwaitPattern</td><td>50</td><td>242.10 ms</td><td>1.518 ms</td><td>1.185 ms</td><td>0.99</td><td>0.02</td><td>3000.0000</td><td>52000184 B</td><td>1.00</td>
+</tr><tr><td>SimpleAwait</td><td>AwaitPattern</td><td>75</td><td>129.34 ms</td><td>1.521 ms</td><td>1.422 ms</td><td>1.00</td><td>0.02</td><td>1000.0000</td><td>26000184 B</td><td>1.00</td>
+</tr><tr><td>OptimizedIsCompletedCheck</td><td>AwaitPattern</td><td>75</td><td>126.48 ms</td><td>1.357 ms</td><td>1.203 ms</td><td>0.98</td><td>0.01</td><td>1000.0000</td><td>26000184 B</td><td>1.00</td>
+</tr><tr><td>SimpleAwait</td><td>AwaitPattern</td><td>100</td><td>11.50 ms</td><td>0.085 ms</td><td>0.076 ms</td><td>1.00</td><td>0.01</td><td>-</td><td>72 B</td><td>1.00</td>
+</tr><tr><td>OptimizedIsCompletedCheck</td><td>AwaitPattern</td><td>100</td><td>10.81 ms</td><td>0.109 ms</td><td>0.102 ms</td><td>0.94</td><td>0.01</td><td>-</td><td>72 B</td><td>1.00</td>
+</tr><tr><td>Pipeline_SimpleAwait</td><td>Pipeline</td><td>0</td><td>474.91 ms</td><td>4.083 ms</td><td>3.619 ms</td><td>?</td><td>?</td><td>6000.0000</td><td>104000184 B</td><td>?</td>
+</tr><tr><td>Pipeline_Optimized</td><td>Pipeline</td><td>0</td><td>495.03 ms</td><td>8.993 ms</td><td>8.412 ms</td><td>?</td><td>?</td><td>6000.0000</td><td>104000184 B</td><td>?</td>
+</tr><tr><td>Pipeline_SimpleAwait</td><td>Pipeline</td><td>25</td><td>365.45 ms</td><td>3.301 ms</td><td>2.927 ms</td><td>?</td><td>?</td><td>5000.0000</td><td>78000216 B</td><td>?</td>
+</tr><tr><td>Pipeline_Optimized</td><td>Pipeline</td><td>25</td><td>365.93 ms</td><td>6.107 ms</td><td>5.713 ms</td><td>?</td><td>?</td><td>5000.0000</td><td>78000184 B</td><td>?</td>
+</tr><tr><td>Pipeline_SimpleAwait</td><td>Pipeline</td><td>50</td><td>243.22 ms</td><td>3.538 ms</td><td>3.136 ms</td><td>?</td><td>?</td><td>3000.0000</td><td>52001328 B</td><td>?</td>
+</tr><tr><td>Pipeline_Optimized</td><td>Pipeline</td><td>50</td><td>251.60 ms</td><td>1.456 ms</td><td>1.216 ms</td><td>?</td><td>?</td><td>3000.0000</td><td>52000184 B</td><td>?</td>
+</tr><tr><td>Pipeline_SimpleAwait</td><td>Pipeline</td><td>75</td><td>127.43 ms</td><td>1.890 ms</td><td>1.768 ms</td><td>?</td><td>?</td><td>1000.0000</td><td>26000184 B</td><td>?</td>
+</tr><tr><td>Pipeline_Optimized</td><td>Pipeline</td><td>75</td><td>128.58 ms</td><td>1.896 ms</td><td>1.681 ms</td><td>?</td><td>?</td><td>1000.0000</td><td>26000184 B</td><td>?</td>
+</tr><tr><td>Pipeline_SimpleAwait</td><td>Pipeline</td><td>100</td><td>10.91 ms</td><td>0.156 ms</td><td>0.239 ms</td><td>?</td><td>?</td><td>-</td><td>72 B</td><td>?</td>
+</tr><tr><td>Pipeline_Optimized</td><td>Pipeline</td><td>100</td><td>10.82 ms</td><td>0.093 ms</td><td>0.083 ms</td><td>?</td><td>?</td><td>-</td><td>72 B</td><td>?</td>
+</tr></tbody></table>
+</body>
+</html>

@@ -1,0 +1,487 @@
+<title>internal/store — how the arena + index work</title>
+<style>
+  :root {
+    --bg: #10131a;
+    --panel: #161b25;
+    --panel-border: #262d3b;
+    --core-border: #3a3320;
+    --text: #e7eaf2;
+    --muted: #8993a8;
+    --faint: #5b6478;
+    --accent: #e3a548;
+    --accent-dim: #4a3d24;
+    --accent-glow: rgba(227,165,72,0.09);
+    --good: #5fb87a;
+    --cold: #4a5468;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    margin: 0;
+    padding: 48px 32px 72px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page { max-width: 1180px; margin: 0 auto; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 3.2vw, 36px);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+
+  .subtitle {
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 15.5px;
+    line-height: 1.65;
+    margin: 0 0 8px;
+  }
+
+  .subtitle code {
+    font-family: var(--mono);
+    color: var(--text);
+    background: var(--accent-glow);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    font-size: 0.88em;
+  }
+
+  section { margin-top: 52px; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--cold);
+  }
+
+  h2 {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.6;
+    max-width: 70ch;
+    margin: 8px 0 22px;
+  }
+
+  .section-desc code { font-family: var(--mono); color: var(--text); font-size: 0.92em; }
+
+  /* ---------- 1. Arena ---------- */
+
+  .arena-wrap { overflow-x: auto; }
+  .chunk-row { display: flex; gap: 18px; min-width: 720px; }
+
+  .chunk {
+    flex: 1;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    background: var(--panel);
+    padding: 12px;
+  }
+
+  .chunk-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .chunk-bar {
+    display: flex;
+    height: 46px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--panel-border);
+  }
+
+  .rec {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--bg);
+    background: var(--accent);
+    border-right: 1px solid var(--bg);
+  }
+  .rec:nth-child(odd) { background: #edb968; }
+
+  .rec.remainder {
+    background: repeating-linear-gradient(45deg, #1e2434, #1e2434 5px, #232a3d 5px, #232a3d 10px);
+    color: var(--faint);
+    border-right: none;
+  }
+
+  .chunk.pending {
+    opacity: 0.55;
+  }
+  .chunk.pending .chunk-bar {
+    background: repeating-linear-gradient(45deg, #171c26, #171c26 5px, #1b2130 5px, #1b2130 10px);
+  }
+  .chunk.pending .chunk-label::after { content: "not yet allocated"; color: var(--faint); font-style: italic; }
+
+  .arena-note {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .arena-note code { font-family: var(--mono); color: var(--text); font-size: 0.9em; }
+
+  /* ---------- 2. Index ---------- */
+
+  .index-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 760px) { .index-grid { grid-template-columns: 1fr; } }
+
+  .page-card {
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    background: var(--panel);
+    padding: 14px 16px;
+  }
+  .page-card.empty { border-style: dashed; opacity: 0.6; }
+
+  .page-title {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 3px;
+  }
+  .page-sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+  .entry-strip { display: flex; gap: 2px; flex-wrap: wrap; }
+  .entry {
+    width: 15px; height: 15px;
+    border-radius: 2px;
+    background: var(--accent-dim);
+  }
+  .entry.filled { background: var(--accent); }
+
+  .formula {
+    margin-top: 26px;
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    color: var(--text);
+    line-height: 1.9;
+  }
+  .formula .comment { color: var(--faint); }
+  .formula .kw { color: var(--accent); }
+
+  /* ---------- 3. Visibility timeline ---------- */
+
+  .timeline {
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    background: var(--panel);
+    padding: 24px 26px 20px;
+  }
+
+  .tl-row { display: flex; align-items: center; gap: 0; position: relative; }
+
+  .tl-step {
+    flex: 1;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    position: relative;
+    padding-bottom: 22px;
+  }
+
+  .tl-dot {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: var(--cold);
+    border: 2px solid var(--bg);
+    margin: 0 auto 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .tl-step.commit .tl-dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+
+  .tl-line {
+    position: absolute;
+    top: 5px;
+    left: -50%;
+    width: 100%;
+    height: 2px;
+    background: var(--panel-border);
+    z-index: 0;
+  }
+  .tl-step:first-child .tl-line { display: none; }
+
+  .tl-label { color: var(--text); font-weight: 600; }
+  .tl-sub { color: var(--faint); font-size: 11px; margin-top: 3px; }
+
+  .visibility-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 22px;
+  }
+  @media (max-width: 760px) { .visibility-split { grid-template-columns: 1fr; } }
+
+  .vis-card {
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .vis-card.private { background: rgba(90,100,120,0.08); border: 1px solid var(--panel-border); color: var(--muted); }
+  .vis-card.public { background: var(--accent-glow); border: 1px solid var(--accent-dim); color: var(--text); }
+  .vis-card .vis-title { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px; }
+  .vis-card.private .vis-title { color: var(--faint); }
+  .vis-card.public .vis-title { color: var(--accent); }
+
+  /* ---------- 4. Concurrency table ---------- */
+
+  .conc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 900px) { .conc-grid { grid-template-columns: 1fr; } }
+
+  .conc-card {
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    background: var(--panel);
+    padding: 16px 18px;
+  }
+
+  .conc-who {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .conc-lock {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--cold);
+    border-radius: 3px;
+    padding: 2px 7px;
+    margin-top: 8px;
+  }
+  .conc-card.writer .conc-lock { background: var(--good); }
+  .conc-card.reader .conc-lock { background: var(--accent); }
+  .conc-card.reset .conc-lock { background: #c96a5a; }
+
+  .conc-why {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--panel-border);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--faint);
+  }
+  .footer code { color: var(--muted); }
+</style>
+
+<div class="page">
+  <p class="eyebrow">internal/store</p>
+  <h1>How the arena + index work</h1>
+  <p class="subtitle">
+    One writer appends wire-ready records; any number of readers replay by sequence number.
+    No per-message lock, no per-message copy on the write side — the whole scheme rests on
+    <code>Append</code>/<code>Commit</code> being lock-free and <code>Reset</code> being the
+    only thing readers need protection from.
+  </p>
+
+  <section>
+    <div class="section-head"><span class="section-num">1</span><h2>The arena: fixed chunks, filled once</h2></div>
+    <p class="section-desc">
+      Chunks are 8&nbsp;MiB, allocated lazily as data arrives, reused (never freed) across a <code>Reset</code>.
+      A record never spans a chunk boundary: if it doesn't fit in what's left, that tail is skipped and the
+      next chunk starts fresh at offset 0.
+    </p>
+    <div class="arena-wrap">
+      <div class="chunk-row">
+        <div class="chunk">
+          <div class="chunk-label"><span>chunk 0</span><span>8 MiB</span></div>
+          <div class="chunk-bar">
+            <div class="rec" style="flex: 3">seq 1</div>
+            <div class="rec" style="flex: 4">seq 2</div>
+            <div class="rec" style="flex: 2">seq 3</div>
+            <div class="rec remainder" style="flex: 1.4">skip</div>
+          </div>
+        </div>
+        <div class="chunk">
+          <div class="chunk-label"><span>chunk 1</span><span>8 MiB</span></div>
+          <div class="chunk-bar">
+            <div class="rec" style="flex: 3">seq 4</div>
+            <div class="rec" style="flex: 5">seq 5</div>
+          </div>
+        </div>
+        <div class="chunk pending">
+          <div class="chunk-label"><span>chunk 2</span></div>
+          <div class="chunk-bar"></div>
+        </div>
+      </div>
+    </div>
+    <p class="arena-note">
+      Each record is written wire-ready: <code>[len uint16][seq uint64][ITCH payload]</code> — the exact bytes a
+      downstream client receives, copied out as-is. <code>Reset</code> rewinds <code>curChunkIdx</code>/<code>curOff</code>
+      to 0 and reuses these same chunks for the next generation.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">2</span><h2>The index: paged, lazy, one entry per seq</h2></div>
+    <p class="section-desc">
+      A page holds 1,000,000 <code>{offset, length}</code> entries. The page-pointer table is sized for
+      <code>STORE_MAX_MB</code> up front, but individual pages allocate only when the writer actually reaches them —
+      a light trading day never pays for pages a heavy one would need.
+    </p>
+    <div class="index-grid">
+      <div class="page-card">
+        <p class="page-title">page 0</p>
+        <p class="page-sub">seq 1 &ndash; 1,000,000 &middot; allocated</p>
+        <div class="entry-strip" id="p0"></div>
+      </div>
+      <div class="page-card empty">
+        <p class="page-title" style="color:var(--faint)">page 1</p>
+        <p class="page-sub">seq 1,000,001 &ndash; 2,000,000 &middot; nil until first write</p>
+        <div class="entry-strip" id="p1"></div>
+      </div>
+    </div>
+    <div class="formula"><span class="comment">// entryAt(seq) — O(1), no lookup table walk</span><br>
+      <span class="kw">idx</span>      := seq - 1<br>
+      <span class="kw">page</span>     := pages[idx / pageSize]<br>
+      <span class="kw">entry</span>    := page[idx % pageSize]   <span class="comment">// {offset, length} into the arena</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">3</span><h2>Visibility: Append is private, Commit is the publish</h2></div>
+    <p class="section-desc">
+      Multiple <code>Append</code> calls accumulate a batch invisibly. One <code>Commit</code> — an atomic
+      <code>watermark.Store</code> — makes the whole batch visible at once. A reader never sees a partial batch.
+    </p>
+    <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-step"><div class="tl-dot"></div><div class="tl-label">Append(1)</div><div class="tl-sub">curCount=1</div></div>
+        <div class="tl-step"><div class="tl-line"></div><div class="tl-dot"></div><div class="tl-label">Append(2)</div><div class="tl-sub">curCount=2</div></div>
+        <div class="tl-step"><div class="tl-line"></div><div class="tl-dot"></div><div class="tl-label">Append(3)</div><div class="tl-sub">curCount=3</div></div>
+        <div class="tl-step commit"><div class="tl-line"></div><div class="tl-dot"></div><div class="tl-label">Commit()</div><div class="tl-sub">watermark&nbsp;=&nbsp;3</div></div>
+      </div>
+      <div class="visibility-split">
+        <div class="vis-card private">
+          <div class="vis-title">during the batch</div>
+          seq 1&ndash;3 exist in the arena, but <code style="font-family:inherit">watermark</code> is still whatever it
+          was before &mdash; no reader can reach them yet.
+        </div>
+        <div class="vis-card public">
+          <div class="vis-title">after Commit</div>
+          One atomic store makes 1, 2, and 3 visible together. <code style="font-family:inherit">Read</code> clamps
+          to <code style="font-family:inherit">watermark</code>, so it only ever returns fully-written records.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">4</span><h2>Who needs a lock, and from whom</h2></div>
+    <p class="section-desc">
+      Three operations, three different relationships to the store's <code>RWMutex</code> — this is the whole
+      concurrency model.
+    </p>
+    <div class="conc-grid">
+      <div class="conc-card writer">
+        <div class="conc-who">Append / Commit</div>
+        <div class="conc-lock">no lock</div>
+        <p class="conc-why">
+          One writer goroutine only. It never runs at the same time as <code style="font-family:inherit">Reset</code> —
+          the supervisor's Sync barrier guarantees the writer is quiescent before a purge. Visibility to readers
+          comes from the atomic watermark alone.
+        </p>
+      </div>
+      <div class="conc-card reader">
+        <div class="conc-who">Read</div>
+        <div class="conc-lock">RLock</div>
+        <p class="conc-why">
+          Only needs protection from <code style="font-family:inherit">Reset</code>, not from
+          <code style="font-family:inherit">Append</code> — the atomic watermark load/store already orders memory
+          between writer and reader, so concurrent reads during live append are safe without contending the writer.
+        </p>
+      </div>
+      <div class="conc-card reset">
+        <div class="conc-who">Reset</div>
+        <div class="conc-lock">Lock</div>
+        <p class="conc-why">
+          gen, curCount, and watermark are all reset inside the same exclusive lock. No reader can ever observe the
+          new generation paired with a stale, pre-reset watermark.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">Source: <code>internal/store/store.go</code> &middot; Plan: <code>docs/plans/tcp-replay.md</code></p>
+</div>
+
+<script>
+  function fillPage(id, filledCount, total) {
+    var el = document.getElementById(id);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < total; i++) {
+      var d = document.createElement('div');
+      d.className = 'entry' + (i < filledCount ? ' filled' : '');
+      frag.appendChild(d);
+    }
+    el.appendChild(frag);
+  }
+  fillPage('p0', 34, 60);
+  fillPage('p1', 0, 60);
+</script>

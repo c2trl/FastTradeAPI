@@ -1,0 +1,1111 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "MarketDataFeed",
+    "languages": [
+      "csharp",
+      "csproj",
+      "json",
+      "markdown",
+      "csx"
+    ],
+    "frameworks": [],
+    "description": ".NET Worker Service for SET ITCH market data ingestion via SoupBinTCP protocol, publishing to NATS JetStream with zero-allocation pipeline.",
+    "analyzedAt": "2026-06-02T15:46:17.060Z",
+    "gitCommitHash": "9a4b34578fc9e1983cef36567cead562176fbdc7"
+  },
+  "nodes": [
+    {
+      "id": "document:src/MarketDataFeed/AGENTS.md",
+      "type": "document",
+      "name": "AGENTS.md",
+      "filePath": "src/MarketDataFeed/AGENTS.md",
+      "summary": "Development agent guidelines specifying pipeline architecture (Socket → Frame Decoder → ITCH MSG Channel → NATS) and coding constraints: zero allocation in hot path, prefer Span/Memory, ArrayPool, Channel<T>, no locks on critical paths, no MemoryBarrier.",
+      "tags": [
+        "development",
+        "guidelines",
+        "performance",
+        "architecture"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Small markdown file with bullet-point rules for agent behavior."
+    },
+    {
+      "id": "config:src/MarketDataFeed/MarketDataFeed.csproj",
+      "type": "config",
+      "name": "MarketDataFeed.csproj",
+      "filePath": "src/MarketDataFeed/MarketDataFeed.csproj",
+      "summary": ".NET Worker Service project targeting net10.0 with nullable enabled and implicit usings. Depends on Microsoft.Extensions.Hosting 10.0.8 and NATS.Net 2.8.1. Exposes internals to MarketDataFeed.Tests, MarketDataFeed.Benchmarks, and DynamicProxyGenAssembly2 (Moq).",
+      "tags": [
+        "dotnet",
+        "csproj",
+        "worker-service",
+        "nats"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Standard .NET SDK-style project file with InternalsVisibleTo attributes."
+    },
+    {
+      "id": "config:src/MarketDataFeed/appsettings.json",
+      "type": "config",
+      "name": "appsettings.json",
+      "filePath": "src/MarketDataFeed/appsettings.json",
+      "summary": "Default ASP.NET Core app settings with logging configuration set to Information level for both Default and Microsoft.Hosting.Lifetime categories.",
+      "tags": [
+        "config",
+        "logging",
+        "appsettings"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Minimal JSON config with only Logging section."
+    },
+    {
+      "id": "config:src/MarketDataFeed/appsettings.Development.json",
+      "type": "config",
+      "name": "appsettings.Development.json",
+      "filePath": "src/MarketDataFeed/appsettings.Development.json",
+      "summary": "Development environment app settings with identical logging configuration to the default appsettings.json (Information level).",
+      "tags": [
+        "config",
+        "logging",
+        "development"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Development override config, identical content to base."
+    },
+    {
+      "id": "document:src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+      "type": "document",
+      "name": "SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+      "filePath": "src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+      "summary": "Stock Exchange of Thailand ITCH market data protocol specification v1.10. Documents SoupBinTCP transport protocol (login, sequencing, heartbeat, packet framing), snapshot/message recovery mode, and ITCH message types (time, reference data, event/state, price, glimpse messages).",
+      "tags": [
+        "specification",
+        "ITCH",
+        "SoupBinTCP",
+        "SET",
+        "market-data",
+        "protocol"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Large specification document (645 lines). Primary reference for protocol implementation."
+    },
+    {
+      "id": "file:src/MarketDataFeed/Program.cs",
+      "type": "file",
+      "name": "Program.cs",
+      "filePath": "src/MarketDataFeed/Program.cs",
+      "summary": "Application entry point. Creates a HostApplicationBuilder, registers Options singleton from environment variables via Options.FromEnv(), adds Worker as a hosted service, then builds and runs the host.",
+      "tags": [
+        "entry-point",
+        "hosting",
+        "di"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Standard .NET Worker template with DI registration."
+    },
+    {
+      "id": "file:src/MarketDataFeed/run_quick.csx",
+      "type": "file",
+      "name": "run_quick.csx",
+      "filePath": "src/MarketDataFeed/run_quick.csx",
+      "summary": "C# Script (.csx) benchmarking Channel<T> write performance. Measures TryWrite and WriteAsync throughput for empty and full bounded channels with 10 million iterations, comparing SingleWriter modes with nanosecond precision.",
+      "tags": [
+        "benchmark",
+        "channel",
+        "script",
+        "performance"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Ad-hoc C# script for quick Channel throughput measurements."
+    },
+    {
+      "id": "file:src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "type": "file",
+      "name": "BufferRental.cs",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "summary": "ArrayPool-backed buffer manager using pure Interlocked ref-counting. RefCount starts at 1 (producer lease). AddRef()/Dispose() atomically increment/decrement. Whoever brings count to 0 returns buffer to pool. No volatile, no MemoryBarrier. Provides RemainMemory for ReceiveAsync targets and ReadOnlyMemory for parsing, plus CopyLeftover for preserving unprocessed data between reads.",
+      "tags": [
+        "buffer",
+        "memory-pool",
+        "ref-counting",
+        "arraypool",
+        "zero-alloc"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Key zero-allocation infrastructure. Interlocked pattern avoids locks on hot path."
+    },
+    {
+      "id": "file:src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "type": "file",
+      "name": "Client.cs",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "summary": "SoupBinTCP client implementation. Manages TCP socket connection, login with fixed-width fields (username 6, password 10, session 10, sequence 20), heartbeat loop with 1-second PeriodicTimer, packet framing (2-byte big-endian length + 1-byte type), and read loop that dispatches to Channel<PacketSlice>. RunGlimpseAsync connects, logs in, reads until 'G' (end-of-snapshot), sends logout. RunMdfAsync connects at a given sequence for live market data.",
+      "tags": [
+        "soupbintcp",
+        "tcp-client",
+        "itch",
+        "socket",
+        "heartbeat",
+        "packet-framing"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Core SoupBinTCP protocol implementation. 244 lines."
+    },
+    {
+      "id": "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "type": "file",
+      "name": "ConnectManager.cs",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "summary": "Connection lifecycle manager. Runs Glimpse phase first to get start sequence, then attempts MDF (market data feed) connections across configured endpoints. On MDF failure, falls back to Glimpse to resync sequence. Retries all endpoints with configurable delay on total failure. Uses virtual methods (TryMdfConnect, TryGlimpseConnect) for testability.",
+      "tags": [
+        "connection-manager",
+        "reconnect",
+        "failover",
+        "glimpse",
+        "mdf"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Manages multi-endpoint connection lifecycle with retry logic and fallback."
+    },
+    {
+      "id": "file:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "type": "file",
+      "name": "ItchSubjects.cs",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "summary": "Pre-computed NATS subject strings per ITCH message type. 19 message types from SET CONNECT ITCH Spec v1.10: time (T), reference data (R/e/m/M/L/k), event/state (S/O/l), price (b/Z/i/I/f/J/g/Q/h), and glimpse (G). Resolve() uses a jump-table switch on byte for zero-alloc, no-bounds-check lookup. Subjects follow '{stream}.{typeChar}' pattern.",
+      "tags": [
+        "itch",
+        "nats-subjects",
+        "subject-resolution",
+        "jump-table"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Jump-table subject resolution. Zero allocation after construction."
+    },
+    {
+      "id": "file:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "type": "file",
+      "name": "NatsPublisher.cs",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "summary": "NATS JetStream publisher with two background tasks. ProcessMessagesAsync reads PacketSlices from unbounded channel, extracts ITCH type byte, resolves NATS subject, publishes via PublishConcurrentAsync. ProcessFutureAsync consumes ack futures from a bounded channel (capacity 128) for non-blocking ack tracking. Unknown ITCH types are logged and dropped. Test-only constructor injects mock INatsJSContext.",
+      "tags": [
+        "nats",
+        "jetstream",
+        "publisher",
+        "channel-pipeline",
+        "background-service"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Two-stage channel pipeline for non-blocking publish with async ack tracking."
+    },
+    {
+      "id": "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "type": "file",
+      "name": "Options.cs",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "summary": "Configuration options parsed from environment variables. Glimpse and MDF endpoint lists (host:port pairs), credentials, NATS URL/stream, reconnect delay, and socket buffer size. FromEnv() parses comma-separated endpoint strings and provides defaults for all values.",
+      "tags": [
+        "configuration",
+        "env-vars",
+        "options-pattern"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Options sealed record with static FromEnv() factory."
+    },
+    {
+      "id": "file:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "type": "file",
+      "name": "PacketSlice.cs",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "summary": "Zero-alloc readonly struct wrapping a payload slice over BufferRental. Constructor calls AddRef() atomically. Dispose() decrements ref count — whoever hits 0 returns buffer to pool. No ProducerDone flag, no MemoryBarrier.",
+      "tags": [
+        "zero-alloc",
+        "readonly-struct",
+        "slice",
+        "ref-counting"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Thin wrapper for zero-alloc buffer slicing. Pure Interlocked pattern."
+    },
+    {
+      "id": "file:src/MarketDataFeed/Worker.cs",
+      "type": "file",
+      "name": "Worker.cs",
+      "filePath": "src/MarketDataFeed/Worker.cs",
+      "summary": "ASP.NET Core BackgroundService that orchestrates the pipeline. Creates ItchSubjects and NatsPublisher, then starts ConnectManager to run the connection loop. On shutdown, disposes the NATS publisher. Logs start, errors, and shutdown.",
+      "tags": [
+        "background-service",
+        "orchestrator",
+        "pipeline"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Pipeline orchestrator tying together Options, ItchSubjects, NatsPublisher, and ConnectManager."
+    },
+    {
+      "id": "class:src/MarketDataFeed/Program.cs:Program",
+      "type": "class",
+      "name": "Program",
+      "filePath": "src/MarketDataFeed/Program.cs",
+      "summary": "Application entry class with static Main method. Configures DI container with Options singleton and Worker hosted service.",
+      "tags": [
+        "entry-point",
+        "startup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/MarketDataFeed/Worker.cs:Worker",
+      "type": "class",
+      "name": "Worker",
+      "filePath": "src/MarketDataFeed/Worker.cs",
+      "summary": "BackgroundService that creates pipeline components and runs ConnectManager. Disposes NatsPublisher on shutdown.",
+      "tags": [
+        "background-service",
+        "orchestrator"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/MarketDataFeed/SoupBinTCP/Options.cs:Options",
+      "type": "class",
+      "name": "Options",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "summary": "Sealed record holding all configuration parsed from environment variables.",
+      "tags": [
+        "config",
+        "env-vars"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/MarketDataFeed/SoupBinTCP/Options.cs:SoupBinTcpEndpoint",
+      "type": "class",
+      "name": "SoupBinTcpEndpoint",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "summary": "Sealed record with Host string and Port int for a TCP endpoint.",
+      "tags": [
+        "config",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:BufferRental",
+      "type": "class",
+      "name": "BufferRental",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "summary": "ArrayPool-backed buffer with Interlocked ref-counting for zero-alloc shared buffer lifecycle.",
+      "tags": [
+        "buffer",
+        "memory-pool"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/MarketDataFeed/SoupBinTCP/Client.cs:Client",
+      "type": "class",
+      "name": "Client",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "summary": "SoupBinTCP protocol client: socket connection, login, heartbeat, packet framing, read loop.",
+      "tags": [
+        "soupbintcp",
+        "tcp-client"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:ConnectManager",
+      "type": "class",
+      "name": "ConnectManager",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "summary": "Connection lifecycle with Glimpse sync, MDF connection, and automatic failover/retry.",
+      "tags": [
+        "connection",
+        "failover"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:ItchSubjects",
+      "type": "class",
+      "name": "ItchSubjects",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "summary": "Pre-computed NATS subjects per ITCH message type, resolved via jump-table switch.",
+      "tags": [
+        "itch",
+        "subjects"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:NatsPublisher",
+      "type": "class",
+      "name": "NatsPublisher",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "summary": "NATS JetStream publisher with two-stage channel pipeline for non-blocking publish and ack tracking.",
+      "tags": [
+        "nats",
+        "publisher"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "struct:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs:PacketSlice",
+      "type": "class",
+      "name": "PacketSlice",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "summary": "Zero-alloc readonly struct wrapping payload slice with Interlocked ref-counted buffer lifecycle.",
+      "tags": [
+        "zero-alloc",
+        "slice"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/MarketDataFeed/Program.cs:Main",
+      "type": "function",
+      "name": "Main",
+      "filePath": "src/MarketDataFeed/Program.cs",
+      "summary": "Static entry point. Builds host, registers Options from env, adds Worker hosted service, runs.",
+      "tags": [
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/MarketDataFeed/Worker.cs:ExecuteAsync",
+      "type": "function",
+      "name": "ExecuteAsync",
+      "filePath": "src/MarketDataFeed/Worker.cs",
+      "summary": "Creates ItchSubjects, NatsPublisher, ConnectManager and runs connection loop. Disposes publisher on shutdown.",
+      "tags": [
+        "pipeline",
+        "orchestration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/MarketDataFeed/Options.cs:FromEnv",
+      "type": "function",
+      "name": "FromEnv",
+      "filePath": "src/MarketDataFeed/Options.cs",
+      "summary": "Static factory reading all config from environment variables with defaults.",
+      "tags": [
+        "config",
+        "factory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunGlimpseAsync",
+      "type": "function",
+      "name": "RunGlimpseAsync",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "summary": "Connects, logs in, reads snapshot data until 'G' packet, then returns start sequence.",
+      "tags": [
+        "glimpse",
+        "snapshot"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunMdfAsync",
+      "type": "function",
+      "name": "RunMdfAsync",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "summary": "Connects at given sequence for live market data. Returns last sequence on disconnect.",
+      "tags": [
+        "mdf",
+        "live-data"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:TryReadPacket",
+      "type": "function",
+      "name": "TryReadPacket",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "summary": "Parses SoupBinTCP packet framing: 2-byte big-endian length + 1-byte type + payload.",
+      "tags": [
+        "packet-framing",
+        "parser"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:RunAsync",
+      "type": "function",
+      "name": "RunAsync",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "summary": "Main connection loop: Glimpse sync → MDF connect → Glimpse fallback → retry.",
+      "tags": [
+        "connection-loop",
+        "lifecycle"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessMessagesAsync",
+      "type": "function",
+      "name": "ProcessMessagesAsync",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "summary": "Background task reading PacketSlices from channel, resolving ITCH subjects, and publishing via JetStream.",
+      "tags": [
+        "pipeline",
+        "publish",
+        "background"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessFutureAsync",
+      "type": "function",
+      "name": "ProcessFutureAsync",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "summary": "Background task consuming publish futures and awaiting acks for non-blocking tracking.",
+      "tags": [
+        "ack-tracking",
+        "background"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:Resolve",
+      "type": "function",
+      "name": "Resolve",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "summary": "Jump-table switch on byte to resolve ITCH message type to NATS subject string.",
+      "tags": [
+        "resolution",
+        "itch",
+        "jump-table"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:AddRef",
+      "type": "function",
+      "name": "AddRef",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "summary": "Atomically increments ref count via Interlocked.Increment.",
+      "tags": [
+        "ref-counting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:Dispose",
+      "type": "function",
+      "name": "Dispose",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "summary": "Decrements ref count. Returns buffer to ArrayPool when count reaches 0.",
+      "tags": [
+        "ref-counting",
+        "cleanup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:CopyLeftover",
+      "type": "function",
+      "name": "CopyLeftover",
+      "filePath": "src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "summary": "Copies unprocessed data to start of buffer for the next read cycle.",
+      "tags": [
+        "buffer",
+        "data-preservation"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:src/MarketDataFeed/MarketDataFeed.csproj",
+      "target": "config:src/MarketDataFeed/appsettings.json",
+      "type": "depends_on",
+      "weight": 0.6,
+      "description": "Worker project uses appsettings.json at runtime for logging configuration."
+    },
+    {
+      "source": "config:src/MarketDataFeed/appsettings.Development.json",
+      "target": "config:src/MarketDataFeed/appsettings.json",
+      "type": "related",
+      "weight": 0.5,
+      "description": "Development overrides the same logging settings as the base config."
+    },
+    {
+      "source": "file:src/MarketDataFeed/Program.cs",
+      "target": "class:src/MarketDataFeed/Program.cs:Program",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains Program class."
+    },
+    {
+      "source": "class:src/MarketDataFeed/Program.cs:Program",
+      "target": "function:src/MarketDataFeed/Program.cs:Main",
+      "type": "contains",
+      "weight": 1,
+      "description": "Program class contains Main method."
+    },
+    {
+      "source": "file:src/MarketDataFeed/Worker.cs",
+      "target": "class:src/MarketDataFeed/Worker.cs:Worker",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains Worker class."
+    },
+    {
+      "source": "class:src/MarketDataFeed/Worker.cs:Worker",
+      "target": "function:src/MarketDataFeed/Worker.cs:ExecuteAsync",
+      "type": "contains",
+      "weight": 1,
+      "description": "Worker class contains ExecuteAsync method."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "target": "class:src/MarketDataFeed/SoupBinTCP/Options.cs:Options",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains Options class."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "target": "class:src/MarketDataFeed/SoupBinTCP/Options.cs:SoupBinTcpEndpoint",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains SoupBinTcpEndpoint record."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/Options.cs:Options",
+      "target": "function:src/MarketDataFeed/Options.cs:FromEnv",
+      "type": "contains",
+      "weight": 1,
+      "description": "Options class contains FromEnv static factory."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "target": "class:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:BufferRental",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains BufferRental class."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:BufferRental",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:AddRef",
+      "type": "contains",
+      "weight": 1,
+      "description": "BufferRental class contains AddRef method."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:BufferRental",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:Dispose",
+      "type": "contains",
+      "weight": 1,
+      "description": "BufferRental class contains Dispose method."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:BufferRental",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:CopyLeftover",
+      "type": "contains",
+      "weight": 1,
+      "description": "BufferRental class contains CopyLeftover method."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "target": "class:src/MarketDataFeed/SoupBinTCP/Client.cs:Client",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains Client class."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/Client.cs:Client",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunGlimpseAsync",
+      "type": "contains",
+      "weight": 1,
+      "description": "Client class contains RunGlimpseAsync."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/Client.cs:Client",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunMdfAsync",
+      "type": "contains",
+      "weight": 1,
+      "description": "Client class contains RunMdfAsync."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/Client.cs:Client",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:TryReadPacket",
+      "type": "contains",
+      "weight": 1,
+      "description": "Client class contains TryReadPacket static method."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "target": "class:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:ConnectManager",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains ConnectManager class."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:ConnectManager",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:RunAsync",
+      "type": "contains",
+      "weight": 1,
+      "description": "ConnectManager class contains RunAsync."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "target": "class:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:ItchSubjects",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains ItchSubjects class."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:ItchSubjects",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:Resolve",
+      "type": "contains",
+      "weight": 1,
+      "description": "ItchSubjects class contains Resolve method."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "target": "class:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:NatsPublisher",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains NatsPublisher class."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:NatsPublisher",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessMessagesAsync",
+      "type": "contains",
+      "weight": 1,
+      "description": "NatsPublisher contains ProcessMessagesAsync."
+    },
+    {
+      "source": "class:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:NatsPublisher",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessFutureAsync",
+      "type": "contains",
+      "weight": 1,
+      "description": "NatsPublisher contains ProcessFutureAsync."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "target": "struct:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs:PacketSlice",
+      "type": "contains",
+      "weight": 1,
+      "description": "File contains PacketSlice struct."
+    },
+    {
+      "source": "file:src/MarketDataFeed/Program.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "Program.cs uses Options.FromEnv() via using MarketDataFeed.SoupBinTCP."
+    },
+    {
+      "source": "file:src/MarketDataFeed/Program.cs",
+      "target": "file:src/MarketDataFeed/Worker.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "Program.cs registers Worker as hosted service."
+    },
+    {
+      "source": "file:src/MarketDataFeed/Worker.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "Worker uses Options via constructor injection."
+    },
+    {
+      "source": "file:src/MarketDataFeed/Worker.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "Worker creates ItchSubjects instance."
+    },
+    {
+      "source": "file:src/MarketDataFeed/Worker.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "Worker creates NatsPublisher instance."
+    },
+    {
+      "source": "file:src/MarketDataFeed/Worker.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "Worker creates ConnectManager with NatsPublisher.Writer."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "NatsPublisher uses ItchSubjects to resolve NATS subjects."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "NatsPublisher processes PacketSlices from message channel."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "Client uses BufferRental for socket read buffering."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "Client writes PacketSlices to the message channel."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "ConnectManager uses Options for endpoint and credential config."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "ConnectManager creates Client instances for each connection attempt."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+      "type": "imports",
+      "weight": 0.7,
+      "description": "ConnectManager receives PacketSlices via ChannelWriter."
+    },
+    {
+      "source": "function:src/MarketDataFeed/Worker.cs:ExecuteAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:RunAsync",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "Worker.ExecuteAsync calls ConnectManager.RunAsync."
+    },
+    {
+      "source": "function:src/MarketDataFeed/Worker.cs:ExecuteAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:Resolve",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "Worker creates ItchSubjects which uses Resolve at runtime via NatsPublisher."
+    },
+    {
+      "source": "function:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:RunAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunGlimpseAsync",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "ConnectManager calls Client.RunGlimpseAsync for snapshot sync."
+    },
+    {
+      "source": "function:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:RunAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunMdfAsync",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "ConnectManager calls Client.RunMdfAsync for live data."
+    },
+    {
+      "source": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunGlimpseAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:TryReadPacket",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "RunGlimpseAsync uses TryReadPacket to parse incoming packets."
+    },
+    {
+      "source": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunMdfAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:TryReadPacket",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "RunMdfAsync uses TryReadPacket to parse incoming packets."
+    },
+    {
+      "source": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunGlimpseAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:AddRef",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "Client indirectly triggers AddRef via PacketSlice construction."
+    },
+    {
+      "source": "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunMdfAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:Dispose",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "Client indirectly triggers BufferRental.Dispose via buffer lifecycle."
+    },
+    {
+      "source": "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessMessagesAsync",
+      "target": "function:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:Resolve",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "NatsPublisher resolves ITCH type to NATS subject via Resolve."
+    },
+    {
+      "source": "function:src/MarketDataFeed/Program.cs:Main",
+      "target": "function:src/MarketDataFeed/Options.cs:FromEnv",
+      "type": "calls",
+      "weight": 0.8,
+      "description": "Main calls Options.FromEnv() to load config."
+    },
+    {
+      "source": "document:src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/Client.cs",
+      "type": "documents",
+      "weight": 0.5,
+      "description": "Spec document describes the SoupBinTCP protocol implemented in Client.cs."
+    },
+    {
+      "source": "document:src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+      "type": "documents",
+      "weight": 0.5,
+      "description": "Spec document defines ITCH message types mapped in ItchSubjects."
+    },
+    {
+      "source": "document:src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+      "target": "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+      "type": "documents",
+      "weight": 0.5,
+      "description": "Spec document describes Glimpse snapshot and MDF reconnect flow used by ConnectManager."
+    },
+    {
+      "source": "config:src/MarketDataFeed/MarketDataFeed.csproj",
+      "target": "file:src/MarketDataFeed/Program.cs",
+      "type": "configures",
+      "weight": 0.6,
+      "description": ".csproj defines project structure that contains Program.cs."
+    },
+    {
+      "source": "file:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+      "target": "config:src/MarketDataFeed/appsettings.json",
+      "type": "depends_on",
+      "weight": 0.6,
+      "description": "NatsPublisher depends on runtime logging config."
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:entry-and-di",
+      "name": "Entry & DI",
+      "description": "Application entry point and dependency injection configuration. Registers Options singleton from environment variables and Worker as a hosted service.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/Program.cs",
+        "class:src/MarketDataFeed/Program.cs:Program",
+        "function:src/MarketDataFeed/Program.cs:Main"
+      ]
+    },
+    {
+      "id": "layer:configuration",
+      "name": "Configuration",
+      "description": "Environment-based configuration via Options sealed record and JSON app settings files. Defines endpoint lists, credentials, NATS URL/stream, socket buffer sizes, and reconnect delays. .csproj defines project metadata and package dependencies.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/Options.cs:Options",
+        "class:src/MarketDataFeed/SoupBinTCP/Options.cs:SoupBinTcpEndpoint",
+        "function:src/MarketDataFeed/Options.cs:FromEnv",
+        "config:src/MarketDataFeed/appsettings.json",
+        "config:src/MarketDataFeed/appsettings.Development.json",
+        "config:src/MarketDataFeed/MarketDataFeed.csproj"
+      ]
+    },
+    {
+      "id": "layer:orchestration",
+      "name": "Orchestration",
+      "description": "Background service that ties together the full pipeline: creates ItchSubjects, NatsPublisher, and ConnectManager, then runs the connection loop. Handles graceful shutdown.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/Worker.cs",
+        "class:src/MarketDataFeed/Worker.cs:Worker",
+        "function:src/MarketDataFeed/Worker.cs:ExecuteAsync"
+      ]
+    },
+    {
+      "id": "layer:soupbintcp-protocol",
+      "name": "SoupBinTCP Protocol",
+      "description": "Core SoupBinTCP client implementation. Manages TCP socket connection, fixed-width login (username/password/session/sequence), 1-second heartbeat loop, and packet framing (2-byte big-endian length + 1-byte type + payload). Handles Glimpse snapshot reads and live MDF data streaming.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/Client.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/Client.cs:Client",
+        "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunGlimpseAsync",
+        "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunMdfAsync",
+        "function:src/MarketDataFeed/SoupBinTCP/Client.cs:TryReadPacket"
+      ]
+    },
+    {
+      "id": "layer:connection-management",
+      "name": "Connection Management",
+      "description": "Multi-endpoint connection lifecycle manager. Runs Glimpse phase for sequence sync, then connects to MDF endpoints with automatic failover. On MDF failure falls back to Glimpse for sequence resync. Retries all endpoints with configurable delay.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:ConnectManager",
+        "function:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:RunAsync"
+      ]
+    },
+    {
+      "id": "layer:zero-alloc-buffering",
+      "name": "Zero-Alloc Buffering",
+      "description": "ArrayPool-backed buffer management using pure Interlocked ref-counting. BufferRental provides memory for socket reads and parsing. PacketSlice is a zero-alloc readonly struct wrapping a payload slice. Both ensure buffer return on last consumer dispose.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:BufferRental",
+        "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:AddRef",
+        "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:Dispose",
+        "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:CopyLeftover",
+        "file:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+        "struct:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs:PacketSlice"
+      ]
+    },
+    {
+      "id": "layer:publishing",
+      "name": "NATS JetStream Publishing",
+      "description": "Two-stage channel pipeline for non-blocking NATS JetStream publishing. ProcessMessagesAsync reads PacketSlices, resolves ITCH subject, and publishes. ProcessFutureAsync consumes publish futures for async ack tracking. Unknown ITCH types logged and dropped.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:NatsPublisher",
+        "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessMessagesAsync",
+        "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessFutureAsync"
+      ]
+    },
+    {
+      "id": "layer:subject-resolution",
+      "name": "ITCH Subject Resolution",
+      "description": "Pre-computed NATS subject strings for 19 ITCH message types from SET CONNECT spec v1.10. Resolve() uses a jump-table switch on byte for zero-alloc, no-bounds-check lookup following '{stream}.{typeChar}' pattern.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:ItchSubjects",
+        "function:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:Resolve"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation",
+      "description": "Project documentation including the SET CONNECT ITCH protocol specification (v1.10) that defines the SoupBinTCP transport and ITCH message types, and agent development guidelines for coding constraints.",
+      "nodeIds": [
+        "document:src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md",
+        "document:src/MarketDataFeed/AGENTS.md"
+      ]
+    },
+    {
+      "id": "layer:scripts",
+      "name": "Scripts & Benchmarks",
+      "description": "Ad-hoc C# script for benchmarking Channel<T> write throughput (TryWrite vs WriteAsync) under various channel configurations.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/run_quick.csx"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Project Overview",
+      "description": "MarketDataFeed is a .NET Worker Service that connects to SET (Stock Exchange of Thailand) ITCH market data servers via the SoupBinTCP protocol and publishes decoded market data to NATS JetStream. It follows a zero-allocation pipeline design: TCP socket → packet framing → channel dispatch → NATS publishing.",
+      "nodeIds": [
+        "document:src/MarketDataFeed/AGENTS.md",
+        "config:src/MarketDataFeed/MarketDataFeed.csproj"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Application Entry & DI Setup",
+      "description": "Program.cs builds the host, registers configuration from environment variables via Options.FromEnv(), and adds the Worker as a hosted service. This is the composition root for the entire application.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/Program.cs",
+        "class:src/MarketDataFeed/Program.cs:Program",
+        "function:src/MarketDataFeed/Program.cs:Main",
+        "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+        "function:src/MarketDataFeed/Options.cs:FromEnv"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Configuration from Environment",
+      "description": "Options sealed record parses all configuration from environment variables: Glimpse and MDF endpoint lists (host:port), credentials, NATS URL/stream name, reconnect delays, and socket buffer sizes. This is the single source of truth for runtime configuration.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/Options.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/Options.cs:Options",
+        "class:src/MarketDataFeed/SoupBinTCP/Options.cs:SoupBinTcpEndpoint"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Pipeline Orchestrator",
+      "description": "Worker BackgroundService creates the pipeline components in order: ItchSubjects (subject resolution table), NatsPublisher (NATS client with two background tasks), and ConnectManager (connection lifecycle). It passes NatsPublisher's channel writer to ConnectManager so parsed packets flow directly to NATS.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/Worker.cs",
+        "class:src/MarketDataFeed/Worker.cs:Worker",
+        "function:src/MarketDataFeed/Worker.cs:ExecuteAsync"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Zero-Alloc Buffer Management",
+      "description": "BufferRental provides ArrayPool-backed buffers with Interlocked ref-counting. PacketSlice is a zero-alloc readonly struct that wraps a payload slice and atomically manages the buffer lifecycle. This is the foundation for the zero-allocation hot path.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/BufferRental.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:BufferRental",
+        "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:AddRef",
+        "function:src/MarketDataFeed/SoupBinTCP/BufferRental.cs:Dispose",
+        "file:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs",
+        "struct:src/MarketDataFeed/SoupBinTCP/PacketSlice.cs:PacketSlice"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Connection Lifecycle with Failover",
+      "description": "ConnectManager orchestrates the connection lifecycle: first runs Glimpse (snapshot) to get the starting sequence number, then connects to MDF (live data) endpoints. On MDF failure, falls back to Glimpse for sequence resync and retries. Uses virtual methods for testability.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:ConnectManager",
+        "function:src/MarketDataFeed/SoupBinTCP/ConnectManager.cs:RunAsync"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "SoupBinTCP Protocol Client",
+      "description": "Client implements the full SoupBinTCP protocol: TCP connection, fixed-width login packet (6+10+10+20 bytes), 1-second heartbeat loop, and packet framing (2-byte big-endian length + 1-byte type + payload). RunGlimpseAsync handles snapshot reads; RunMdfAsync handles live data. Parsed packets go to Channel<PacketSlice>.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/Client.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/Client.cs:Client",
+        "function:src/MarketDataFeed/SoupBinTCP/Client.cs:RunGlimpseAsync",
+        "function:src/MarketDataFeed/SoupBinTCP/Client.cs:TryReadPacket"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "ITCH Subject Resolution",
+      "description": "ItchSubjects pre-computes NATS subject strings for all 19 ITCH message types from the SET CONNECT spec. The Resolve() method uses a jump-table switch on the ITCH message type byte for zero-alloc, no-bounds-check subject lookup following '{stream}.{typeChar}' convention.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:ItchSubjects",
+        "function:src/MarketDataFeed/SoupBinTCP/ItchSubjects.cs:Resolve"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "NATS JetStream Publishing Pipeline",
+      "description": "NatsPublisher runs two background tasks: ProcessMessagesAsync reads PacketSlices from an unbounded channel, extracts the ITCH type byte, resolves the NATS subject via ItchSubjects, and publishes via PublishConcurrentAsync. ProcessFutureAsync consumes publish acks from a bounded channel (capacity 128) for non-blocking tracking.",
+      "nodeIds": [
+        "file:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs",
+        "class:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:NatsPublisher",
+        "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessMessagesAsync",
+        "function:src/MarketDataFeed/SoupBinTCP/NatsPublisher.cs:ProcessFutureAsync"
+      ]
+    },
+    {
+      "order": 10,
+      "title": "Protocol Specification Reference",
+      "description": "The SET CONNECT ITCH specification document (v1.10) is the authoritative reference for the SoupBinTCP transport protocol and ITCH message format implemented across the codebase. Refer to this when understanding packet structures, login flows, and message type codes.",
+      "nodeIds": [
+        "document:src/MarketDataFeed/doc/SET CONNECT ITCH Spec v1.10 - SoupBinTCP.md"
+      ]
+    }
+  ]
+}

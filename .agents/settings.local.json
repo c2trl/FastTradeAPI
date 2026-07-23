@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rtk read *)",
+      "Bash(rtk hook *)",
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(rtk git *)",
+      "Bash(rtk gain *)",
+      "Bash(rtk find *)",
+      "Bash(rtk dotnet *)",
+      "Bash(rtk ls *)",
+      "Bash(dotnet run *)",
+      "Bash(dotnet test *)",
+      "Bash(rtk grep *)",
+      "Bash(awk '/ResolveSwitch\\\\\\(Byte\\\\\\)/{f=1} f{print} /Total bytes of code/{if\\(f\\)c++} c>=1 && /```/{f=0}' BenchmarkDotNet.Artifacts/results/MarketDataFeed.Benchmarks.ItchSubjectResolveBench-asm.md)",
+      "Bash(rtk wc *)",
+      "Bash(rm -f BenchmarkDotNet.Artifacts/results/*ItchSubjectResolveBench-asm.md)",
+      "Bash(echo \"exit=$?\")",
+      "PowerShell(dotnet build src/MarketDataFeed test/MarketDataFeed.Tests --nologo -v q 2>&1 | Select-Object -Last 5; dotnet test test/MarketDataFeed.Tests --nologo -v q --no-restore 2>&1 | Select-Object -Last 10)",
+      "PowerShell($dll = \"$env:USERPROFILE\\\\.nuget\\\\packages\\\\nats.client.core\\\\2.8.1\\\\lib\\\\net8.0\\\\NATS.Client.Core.dll\"; $asm = [System.Reflection.Assembly]::LoadFrom\\($dll\\); $t = $asm.GetType\\(\"NATS.Client.Core.NatsOpts\"\\); $t.GetProperties\\(\\) | ForEach-Object { \"{0} {1}\" -f $_.PropertyType.Name, $_.Name } | Sort-Object)",
+      "Bash(dotnet add *)",
+      "Bash(FANOUT_PORT=15900 FANOUT_BIND=127.0.0.1 GLIMPSE_ENDPOINTS=127.0.0.1:1 GLIMPSE_USER=x GLIMPSE_PASS=x MDF_ENDPOINTS=127.0.0.1:1 MDF_USER=x MDF_PASS=x NATS_URL=nats://127.0.0.1:1 RECONNECT_DELAY_MS=2000 dotnet run --project src/MarketDataFeed/MarketDataFeed.csproj --no-launch-profile)",
+      "Bash(echo \"started pid $!\")",
+      "Bash(rtk ps *)",
+      "Bash(kill 1925 1926)",
+      "PowerShell(go version *)",
+      "PowerShell(go test *)",
+      "PowerShell(dotnet build *)",
+      "PowerShell(dotnet run *)",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Remove-Item *)",
+      "Bash(python *)",
+      "PowerShell(dotnet test *)",
+      "PowerShell(Stop-Process *)"
+    ]
+  }
+}

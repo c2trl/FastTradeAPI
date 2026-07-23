@@ -1,0 +1,100 @@
+// Validating benchmarks:
+//    * No loggers defined, you will not see any progress!
+
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 10 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" /p:PublishDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\publish/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1
+// command took 1.44 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1/" /p:OutDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" /p:OutputPath="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" /p:PublishDir="D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\publish/" --output "D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0/" in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1
+// command took 5.91 sec and exited with 0
+// ***** Done, took 00:00:07 (7.98 sec)   *****
+// Found 10 benchmarks:
+//   ValueTaskAwaitPatternBench.SimpleAwait: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=0]
+//   ValueTaskAwaitPatternBench.OptimizedIsCompletedCheck: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=0]
+//   ValueTaskAwaitPatternBench.SimpleAwait: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=25]
+//   ValueTaskAwaitPatternBench.OptimizedIsCompletedCheck: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=25]
+//   ValueTaskAwaitPatternBench.SimpleAwait: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=50]
+//   ValueTaskAwaitPatternBench.OptimizedIsCompletedCheck: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=50]
+//   ValueTaskAwaitPatternBench.SimpleAwait: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=75]
+//   ValueTaskAwaitPatternBench.OptimizedIsCompletedCheck: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=75]
+//   ValueTaskAwaitPatternBench.SimpleAwait: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=100]
+//   ValueTaskAwaitPatternBench.OptimizedIsCompletedCheck: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=100]
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: ValueTaskAwaitPatternBench.SimpleAwait: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10) [SyncRatio=0]
+// *** Execute ***
+// Launch: 1 / 2
+// Execute: dotnet MarketDataFeed.Benchmarks-1.dll --anonymousPipes 1472 2100 --benchmarkName "MarketDataFeed.Benchmarks.ValueTaskAwaitPatternBench.SimpleAwait(SyncRatio: 0)" --job MediumRun --benchmarkId 0 in D:\Projects\FastTradeAPI\test\MarketDataFeed.Benchmarks\bin\Release\net10.0\MarketDataFeed.Benchmarks-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.8 (10.0.8, 10.0.826.23019), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL,AvxVnni,SERIALIZE VectorSize=256
+// Job: MediumRun(InvocationCount=1, IterationCount=15, LaunchCount=2, UnrollFactor=1, WarmupCount=10)
+
+OverheadJitting  1: 1 op, 144900.00 ns, 144.9000 us/op
+WorkloadJitting  1: 1 op, 622434700.00 ns, 622.4347 ms/op
+
+OverheadWarmup   1: 1 op, 600.00 ns, 600.0000 ns/op
+OverheadWarmup   2: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadWarmup   3: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   4: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadWarmup   5: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   6: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadWarmup   7: 1 op, 200.00 ns, 200.0000 ns/op
+
+OverheadActual   1: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   2: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   3: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   4: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   5: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   6: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   7: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadActual   8: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual   9: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  10: 1 op, 300.00 ns, 300.0000 ns/op
+OverheadActual  11: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  12: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  13: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  14: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  15: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  16: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  17: 1 op, 100.00 ns, 100.0000 ns/op
+OverheadActual  18: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  19: 1 op, 200.00 ns, 200.0000 ns/op
+OverheadActual  20: 1 op, 100.00 ns, 100.0000 ns/op
+
+WorkloadWarmup   1: 1 op, 482365900.00 ns, 482.3659 ms/op
+WorkloadWarmup   2: 1 op, 458024700.00 ns, 458.0247 ms/op
+WorkloadWarmup   3: 1 op, 467604100.00 ns, 467.6041 ms/op
+WorkloadWarmup   4: 1 op, 461269500.00 ns, 461.2695 ms/op
+WorkloadWarmup   5: 1 op, 458764400.00 ns, 458.7644 ms/op
+WorkloadWarmup   6: 1 op, 447130900.00 ns, 447.1309 ms/op
+WorkloadWarmup   7: 1 op, 456798000.00 ns, 456.7980 ms/op
+WorkloadWarmup   8: 1 op, 475885100.00 ns, 475.8851 ms/op
+WorkloadWarmup   9: 1 op, 492273100.00 ns, 492.2731 ms/op
+WorkloadWarmup  10: 1 op, 480657300.00 ns, 480.6573 ms/op
+
+// BeforeActualRun
+WorkloadActual   1: 1 op, 482608100.00 ns, 482.6081 ms/op
+WorkloadActual   2: 1 op, 478347000.00 ns, 478.3470 ms/op
+WorkloadActual   3: 1 op, 480066500.00 ns, 480.0665 ms/op
+WorkloadActual   4: 1 op, 489666200.00 ns, 489.6662 ms/op
+WorkloadActual   5: 1 op, 479395100.00 ns, 479.3951 ms/op
+WorkloadActual   6: 1 op, 478896400.00 ns, 478.8964 ms/op
+WorkloadActual   7: 1 op, 480419400.00 ns, 480.4194 ms/op
+WorkloadActual   8: 1 op, 475965800.00 ns, 475.9658 ms/op
+WorkloadActual   9: 1 op, 483046200.00 ns, 483.0462 ms/op
+WorkloadActual  10: 1 op, 482249300.00 ns, 482.2493 ms/op
+WorkloadActual  11: 1 op, 466923900.00 ns, 466.9239 ms/op
+WorkloadActual  12: 1 op, 472215700.00 ns, 472.2157 ms/op
+WorkloadActual  13: 1 op, 479721100.00 ns, 479.7211 ms/op
+WorkloadActual  14: 1 op, 491335100.00 ns, 491.3351 ms/op
+WorkloadActual  15: 1 op, 479969700.00 ns, 479.9697 ms/op
+
+// AfterActualRun
+Successfully reverted power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
