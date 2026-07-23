@@ -1,11 +1,15 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using FluentAssertions;
+using MarketDataFeed.FanOut;
 using MarketDataFeed.SoupBinTCP;
+using Microsoft.Extensions.Logging;
+using NSubstitute;
 
 namespace MarketDataFeed.Tests;
 
@@ -16,181 +20,6 @@ namespace MarketDataFeed.Tests;
 /// </summary>
 public sealed class ClientTests
 {
-    // --- TryReadPacket ---
-
-    [Fact]
-    public void TryReadPacket_SinglePacket_ReturnsPayload()
-    {
-        // Packet: length=5 (1 type + 4 payload), type='S', payload="ABCD"
-        var stream = BuildPacket((byte)'S', "ABCD"u8);
-        var remaining = new ReadOnlyMemory<byte>(stream);
-
-        var ok = Client.TryReadPacket(ref remaining, out var type, out var payload);
-
-        ok.Should().BeTrue();
-        type.Should().Be((byte)'S');
-        payload.ToArray().Should().BeEquivalentTo("ABCD"u8.ToArray());
-        remaining.Length.Should().Be(0, "no more data after this packet");
-    }
-
-    [Fact]
-    public void TryReadPacket_TwoPackets_ReturnsBoth()
-    {
-        var p1 = BuildPacket((byte)'S', "ABCD"u8);
-        var p2 = BuildPacket((byte)'J', []); // login rejected, zero payload
-        var stream = new byte[p1.Length + p2.Length];
-        p1.CopyTo(stream, 0);
-        p2.CopyTo(stream, p1.Length);
-
-        var remaining = new ReadOnlyMemory<byte>(stream);
-
-        // First packet
-        var ok1 = Client.TryReadPacket(ref remaining, out var type1, out var payload1);
-        ok1.Should().BeTrue();
-        type1.Should().Be((byte)'S');
-        payload1.ToArray().Should().BeEquivalentTo("ABCD"u8.ToArray());
-
-        // Second packet
-        var ok2 = Client.TryReadPacket(ref remaining, out var type2, out var payload2);
-        ok2.Should().BeTrue();
-        type2.Should().Be((byte)'J');
-        payload2.Length.Should().Be(0);
-
-        // No more data
-        remaining.Length.Should().Be(0);
-    }
-
-    [Fact]
-    public void TryReadPacket_ThreePackets_AllParsed()
-    {
-        var p1 = BuildPacket((byte)'S', "AB"u8);
-        var p2 = BuildPacket((byte)'A', "SESSION123"u8);   // login accepted
-        var p3 = BuildPacket((byte)'S', "CD"u8);
-        var stream = Concat(Concat(p1, p2), p3);
-        var remaining = new ReadOnlyMemory<byte>(stream);
-
-        Client.TryReadPacket(ref remaining, out var t1, out var pl1);
-        t1.Should().Be((byte)'S');
-        pl1.ToArray().Should().BeEquivalentTo("AB"u8.ToArray());
-
-        Client.TryReadPacket(ref remaining, out var t2, out var pl2);
-        t2.Should().Be((byte)'A');
-        pl2.ToArray().Should().BeEquivalentTo("SESSION123"u8.ToArray());
-
-        Client.TryReadPacket(ref remaining, out var t3, out var pl3);
-        t3.Should().Be((byte)'S');
-        pl3.ToArray().Should().BeEquivalentTo("CD"u8.ToArray());
-
-        remaining.Length.Should().Be(0);
-    }
-
-    [Fact]
-    public void TryReadPacket_NotEnoughData_ReturnsFalse()
-    {
-        // Only 2 bytes — need at least 3
-        var stream = new byte[] { 0x00, 0x05 };
-        var remaining = new ReadOnlyMemory<byte>(stream);
-
-        var ok = Client.TryReadPacket(ref remaining, out _, out _);
-
-        ok.Should().BeFalse();
-    }
-
-    [Fact]
-    public void TryReadPacket_PartialPayload_ReturnsFalse()
-    {
-        // Length says 10 bytes remaining, but only 5 bytes available
-        var stream = new byte[7]; // 2 len + 1 type + 4 partial payload
-        BinaryPrimitives.WriteUInt16BigEndian(stream.AsSpan(0, 2), 10); // claims 10 bytes follow
-        stream[2] = (byte)'S';
-        var remaining = new ReadOnlyMemory<byte>(stream);
-
-        var ok = Client.TryReadPacket(ref remaining, out _, out _);
-
-        ok.Should().BeFalse();
-    }
-
-    [Fact]
-    public void TryReadPacket_PacketTypePreserved()
-    {
-        foreach (var t in new byte[] { (byte)'S', (byte)'A', (byte)'J', (byte)'O', (byte)'R', (byte)'H' })
-        {
-            var stream = BuildPacket(t, "X"u8);
-            var remaining = new ReadOnlyMemory<byte>(stream);
-
-            var ok = Client.TryReadPacket(ref remaining, out var type, out _);
-
-            ok.Should().BeTrue();
-            type.Should().Be(t, $"packet type {(char)t} should round-trip");
-        }
-    }
-
-    [Fact]
-    public void TryReadPacket_ZeroLengthPayload_ReturnsPayload()
-    {
-        var stream = BuildPacket((byte)'H', []);
-        var remaining = new ReadOnlyMemory<byte>(stream);
-
-        var ok = Client.TryReadPacket(ref remaining, out var type, out var payload);
-
-        ok.Should().BeTrue();
-        type.Should().Be((byte)'H');
-        payload.Length.Should().Be(0);
-        remaining.Length.Should().Be(0);
-    }
-
-    // --- Off-by-one regression test ---
-    // BuildPacket writes length = 1 + payload.Length (includes type byte).
-    // The correct parse: total packet = 2 + packetLen, payload = packetLen - 1 bytes.
-    // Bug: current code reads payload = remaining.Slice(3, packetLen) — 1 byte too many,
-    //      and advances remaining = remaining.Slice(3 + packetLen) — 1 byte too far.
-    [Fact]
-    public void TryReadPacket_TwoPackets_RemainingAligned()
-    {
-        // Stream with 2 packets. After parsing both, remaining should be 0.
-        // If off-by-one, second parse fails or remaining > 0.
-        var p1 = BuildPacket((byte)'S', "ABCD"u8);
-        var p2 = BuildPacket((byte)'J', []);
-        var stream = Concat(p1, p2);
-        var remaining = new ReadOnlyMemory<byte>(stream);
-
-        var ok1 = Client.TryReadPacket(ref remaining, out _, out _);
-        ok1.Should().BeTrue("first packet must parse");
-
-        var ok2 = Client.TryReadPacket(ref remaining, out var type2, out _);
-        ok2.Should().BeTrue("second packet must parse — fails if off-by-one in TryReadPacket");
-        type2.Should().Be((byte)'J', "second packet type must be 'J' — gets wrong byte if off-by-one");
-
-        remaining.Length.Should().Be(0, "remaining must be 0 after parsing all packets");
-    }
-
-    [Fact]
-    public void TryReadPacket_SequenceOfFivePackets_AllParsedAndAligned()
-    {
-        var packets = new[]
-        {
-            BuildPacket((byte)'S', "AAAA"u8),
-            BuildPacket((byte)'S', "BB"u8),
-            BuildPacket((byte)'A', "SES01"u8),
-            BuildPacket((byte)'S', "CCCCCC"u8),
-            BuildPacket((byte)'H', []),
-        };
-
-        var stream = packets.SelectMany(p => p).ToArray();
-        var remaining = new ReadOnlyMemory<byte>(stream);
-
-        var expected = new[] { "AAAA", "BB", "SES01", "CCCCCC", "" };
-
-        foreach (var exp in expected)
-        {
-            var ok = Client.TryReadPacket(ref remaining, out var t, out var pl);
-            ok.Should().BeTrue($"packet with payload '{exp}' should parse");
-            pl.ToArray().Should().BeEquivalentTo(Encoding.ASCII.GetBytes(exp));
-        }
-
-        remaining.Length.Should().Be(0);
-    }
-
     // --- Login packet format ---
 
     [Fact]
@@ -220,18 +49,6 @@ public sealed class ClientTests
         Encoding.ASCII.GetString(payload[16..26]).Should().Be("          ");
         // Check sequence (20 chars, left-padded)
         Encoding.ASCII.GetString(payload[26..46]).Should().Be("               12345");
-
-        // Verify it's wrapped in a valid SoupBinTCP packet
-        var loginPacket = new byte[3 + payload.Length];
-        BinaryPrimitives.WriteUInt16BigEndian(loginPacket.AsSpan(0, 2), (ushort)(1 + payload.Length));
-        loginPacket[2] = (byte)'L';
-        payload.CopyTo(loginPacket.AsSpan(3));
-
-        var remaining = new ReadOnlyMemory<byte>(loginPacket);
-        Client.TryReadPacket(ref remaining, out var type, out var parsedPayload).Should().BeTrue();
-        type.Should().Be((byte)'L');
-        parsedPayload.ToArray().Should().BeEquivalentTo(payload);
-        remaining.Length.Should().Be(0);
     }
 
     [Fact]
@@ -262,6 +79,214 @@ public sealed class ClientTests
         var seqPart = Encoding.ASCII.GetString(payload[26..46]);
         seqPart.TrimStart().Should().Be(long.MaxValue.ToString());
         seqPart.Length.Should().Be(20);
+    }
+
+    [Fact]
+    public void ProcessBuffer_DataPacket_AppendsViewAndAdvancesSeq()
+    {
+        var logger = Substitute.For<ILogger>();
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink(), logger);
+        var buffer = new BufferRental();
+        BuildPacket((byte)'S', "ABCD"u8).CopyTo(buffer._buffer!);
+        buffer.Length = 7;
+
+        var (sawG, remaining) = InvokeProcessBuffer(client, buffer);
+
+        sawG.Should().BeFalse();
+        remaining.Length.Should().Be(0);
+        client.CurrentSeq.Should().Be(1);
+        buffer.ViewCount.Should().Be(1);
+        buffer.Views[0].Should().Be(new PacketView(3, 4));
+    }
+
+    [Fact]
+    public void ProcessBuffer_GSnapshotPacket_SetsSeqAndStops()
+    {
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink());
+        var buffer = new BufferRental();
+        var payload = new byte[21];
+        payload[0] = (byte)'G';
+        Encoding.ASCII.GetBytes("               12345").CopyTo(payload.AsSpan(1));
+        BuildPacket((byte)'S', payload).CopyTo(buffer._buffer!);
+        buffer.Length = 24;
+
+        var (sawG, remaining) = InvokeProcessBuffer(client, buffer);
+
+        sawG.Should().BeTrue();
+        remaining.Length.Should().Be(0);
+        client.CurrentSeq.Should().Be(12345);
+        buffer.ViewCount.Should().Be(0);
+    }
+
+    [Fact]
+    public void ProcessBuffer_LoginRejected_Throws()
+    {
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink());
+        var buffer = new BufferRental();
+        BuildPacket((byte)'J', "x"u8).CopyTo(buffer._buffer!);
+        buffer.Length = 4;
+
+        var act = () => InvokeProcessBuffer(client, buffer);
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("Login rejected by server");
+    }
+
+    [Fact]
+    public void ProcessBuffer_IgnoresEmptyAndUnknownPackets()
+    {
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink());
+        var buffer = new BufferRental();
+        var first = BuildPacket((byte)'S', []);
+        var second = BuildPacket((byte)'X', "abc"u8);
+        first.CopyTo(buffer._buffer!);
+        second.CopyTo(buffer._buffer!.AsSpan(first.Length));
+        buffer.Length = first.Length + second.Length;
+
+        var (sawG, remaining) = InvokeProcessBuffer(client, buffer);
+
+        sawG.Should().BeFalse();
+        remaining.Length.Should().Be(0);
+        client.CurrentSeq.Should().Be(0);
+        buffer.ViewCount.Should().Be(0);
+    }
+
+    [Fact]
+    public void ProcessBuffer_PartialFrame_ReturnsTailUnconsumed()
+    {
+        // Header claims 10 bytes but only 4 payload bytes received — incomplete frame.
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink());
+        var buffer = new BufferRental();
+        BinaryPrimitives.WriteUInt16BigEndian(buffer._buffer.AsSpan(0, 2), 10);
+        buffer._buffer![2] = (byte)'S';
+        buffer.Length = 7;
+
+        var (sawG, remaining) = InvokeProcessBuffer(client, buffer);
+
+        sawG.Should().BeFalse();
+        remaining.Length.Should().Be(7, "incomplete frame must be preserved for the next read");
+        buffer.ViewCount.Should().Be(0);
+        client.CurrentSeq.Should().Be(0);
+    }
+
+    [Fact]
+    public void ProcessBuffer_FewerThanThreeBytes_ReturnsAllUnconsumed()
+    {
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink());
+        var buffer = new BufferRental();
+        BinaryPrimitives.WriteUInt16BigEndian(buffer._buffer.AsSpan(0, 2), 5);
+        buffer.Length = 2;
+
+        var (_, remaining) = InvokeProcessBuffer(client, buffer);
+
+        remaining.Length.Should().Be(2);
+        buffer.ViewCount.Should().Be(0);
+    }
+
+    [Fact]
+    public void ProcessBuffer_MultiplePacketsWithTrailingPartial_ParsesCompleteOnly()
+    {
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink());
+        var buffer = new BufferRental();
+        var stream = Concat(BuildPacket((byte)'S', "AAAA"u8), BuildPacket((byte)'S', "BB"u8));
+        stream.CopyTo(buffer._buffer!, 0);
+        // Trailing partial: header of a third frame, payload not yet received.
+        BinaryPrimitives.WriteUInt16BigEndian(buffer._buffer.AsSpan(stream.Length, 2), 5);
+        buffer.Length = stream.Length + 2;
+
+        var (sawG, remaining) = InvokeProcessBuffer(client, buffer);
+
+        sawG.Should().BeFalse();
+        buffer.ViewCount.Should().Be(2);
+        buffer.GetViewPayload(0).ToArray().Should().BeEquivalentTo("AAAA"u8.ToArray());
+        buffer.GetViewPayload(1).ToArray().Should().BeEquivalentTo("BB"u8.ToArray());
+        client.CurrentSeq.Should().Be(2);
+        remaining.Length.Should().Be(2, "partial trailing header must be preserved");
+    }
+
+    // --- MessageStore integration ---
+
+    [Fact]
+    public async Task TryWrite_Store_AppendsPayloadWithBatchFirstSeq()
+    {
+        var store = new MessageStore();
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), store);
+        var buffer = new BufferRental();
+        BuildPacket((byte)'S', "ABCD"u8).CopyTo(buffer._buffer!);
+        buffer.Length = 7;
+
+        InvokeProcessBuffer(client, buffer);
+        client.CurrentSeq.Should().Be(1);
+        buffer.FirstSeq.Should().Be(0u, "FirstSeq is the pre-increment seq of the first view");
+
+        buffer.Seal();
+        store.TryWrite(buffer).Should().BeTrue();
+
+        var cursor = store.CreateCursor(0, null);
+        var readBuffer = new byte[64];
+        var n = await cursor.ReadAsync(readBuffer, CancellationToken.None);
+
+        BinaryPrimitives.ReadUInt32BigEndian(readBuffer.AsSpan(2)).Should().Be(0u, "frame seq must be FirstSeq + view index");
+        readBuffer.AsSpan(6, 4).ToArray().Should().BeEquivalentTo("ABCD"u8.ToArray());
+        n.Should().Be(10);
+    }
+
+    [Fact]
+    public async Task TryWrite_GPacket_NotAppendedToStore()
+    {
+        var store = new MessageStore();
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), store);
+        var buffer = new BufferRental();
+        var payload = new byte[21];
+        payload[0] = (byte)'G';
+        Encoding.ASCII.GetBytes("               12345").CopyTo(payload.AsSpan(1));
+        BuildPacket((byte)'S', payload).CopyTo(buffer._buffer!);
+        buffer.Length = 24;
+
+        InvokeProcessBuffer(client, buffer);
+        buffer.Seal();
+        store.TryWrite(buffer).Should().BeTrue();
+
+        var cursor = store.CreateCursor(0, null);
+        var readBuffer = new byte[64];
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+        var act = async () => await cursor.ReadAsync(readBuffer, cts.Token);
+
+        await act.Should().ThrowAsync<OperationCanceledException>("'G' end-of-snapshot packets are never appended to the store");
+    }
+
+    [Fact]
+    public async Task TryWrite_ViewsAfterG_ExcludedFromStore()
+    {
+        // Batch: data frame (snapshot seq 0), then 'G' jumping the seq space, then a
+        // post-G data frame. Only the pre-G view is contiguous with FirstSeq — the
+        // store must not attribute a wrong seq to the post-G view.
+        var store = new MessageStore();
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), store);
+        var buffer = new BufferRental();
+        var gPayload = new byte[21];
+        gPayload[0] = (byte)'G';
+        Encoding.ASCII.GetBytes("               12345").CopyTo(gPayload.AsSpan(1));
+        var stream = Concat(Concat(BuildPacket((byte)'S', "AAAA"u8), BuildPacket((byte)'S', gPayload)),
+            BuildPacket((byte)'S', "BBBB"u8));
+        stream.CopyTo(buffer._buffer!, 0);
+        buffer.Length = stream.Length;
+
+        InvokeProcessBuffer(client, buffer);
+
+        buffer.ViewCount.Should().Be(2, "both data frames go to NATS");
+        buffer.SequencedViews.Should().Be(1, "only the pre-G view is contiguous with FirstSeq");
+        client.CurrentSeq.Should().Be(12346);
+
+        buffer.Seal();
+        store.TryWrite(buffer).Should().BeTrue();
+
+        var cursor = store.CreateCursor(0, null);
+        var readBuffer = new byte[64];
+        var n = await cursor.ReadAsync(readBuffer, CancellationToken.None);
+
+        n.Should().Be(10, "exactly one frame (the pre-G view) was stored");
+        BinaryPrimitives.ReadUInt32BigEndian(readBuffer.AsSpan(2)).Should().Be(0u);
+        readBuffer.AsSpan(6, 4).ToArray().Should().BeEquivalentTo("AAAA"u8.ToArray());
     }
 
     // --- BuildPacket direct tests via UnsafeAccessor ---
@@ -304,35 +329,43 @@ public sealed class ClientTests
     }
 
     [Fact]
-    public void BuildPacket_ProducesTryReadPacketCompatiblePacket()
+    public void BuildPacket_RoundTripsThroughProcessBuffer()
     {
+        // Drift guard: BuildPacket and ProcessBuffer must agree on the framing
+        // (length field includes the type byte).
         var expectedPayload = new byte[] { 0x01, 0x02, 0x03, 0x04 };
         var packet = GetBuildPacket(null, (byte)'S', expectedPayload);
 
-        var remaining = new ReadOnlyMemory<byte>(packet.ToArray());
-        Client.TryReadPacket(ref remaining, out var type, out var parsedPayload).Should().BeTrue();
-        type.Should().Be((byte)'S');
-        parsedPayload.ToArray().Should().BeEquivalentTo(expectedPayload);
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink());
+        var buffer = new BufferRental();
+        packet.Span.CopyTo(buffer._buffer!);
+        buffer.Length = packet.Length;
+
+        var (_, remaining) = InvokeProcessBuffer(client, buffer);
+
         remaining.Length.Should().Be(0);
+        buffer.ViewCount.Should().Be(1);
+        buffer.GetViewPayload(0).ToArray().Should().BeEquivalentTo(expectedPayload);
     }
 
     [Fact]
     public void BuildPacket_MultiPacket_EndToEnd()
     {
         var p1 = GetBuildPacket(null, (byte)'S', "HELLO"u8);
-        var p2 = GetBuildPacket(null, (byte)'J', []);
+        var p2 = GetBuildPacket(null, (byte)'S', "WORLD"u8);
         var stream = Concat(p1.ToArray(), p2.ToArray());
-        var remaining = new ReadOnlyMemory<byte>(stream);
 
-        Client.TryReadPacket(ref remaining, out var t1, out var pl1).Should().BeTrue();
-        t1.Should().Be((byte)'S');
-        pl1.ToArray().Should().BeEquivalentTo("HELLO"u8.ToArray());
+        var client = new Client(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp), new NoopSink());
+        var buffer = new BufferRental();
+        stream.CopyTo(buffer._buffer!, 0);
+        buffer.Length = stream.Length;
 
-        Client.TryReadPacket(ref remaining, out var t2, out var pl2).Should().BeTrue();
-        t2.Should().Be((byte)'J');
-        pl2.Length.Should().Be(0);
+        var (_, remaining) = InvokeProcessBuffer(client, buffer);
 
-        remaining.Length.Should().Be(0);
+        remaining.Length.Should().Be(0, "misaligned framing would leave a tail or corrupt the second view");
+        buffer.ViewCount.Should().Be(2);
+        buffer.GetViewPayload(0).ToArray().Should().BeEquivalentTo("HELLO"u8.ToArray());
+        buffer.GetViewPayload(1).ToArray().Should().BeEquivalentTo("WORLD"u8.ToArray());
     }
 
     [Fact]
@@ -377,6 +410,12 @@ public sealed class ClientTests
         return payload;
     }
 
+    private static (bool sawG, ReadOnlyMemory<byte> remaining) InvokeProcessBuffer(Client client, BufferRental buffer)
+        => GetProcessBuffer(client, buffer);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "ProcessBuffer")]
+    private static extern (bool, ReadOnlyMemory<byte>) GetProcessBuffer(Client client, BufferRental buffer);
+
     private static byte[] Concat(byte[] a, byte[] b)
     {
         var result = new byte[a.Length + b.Length];
@@ -384,6 +423,4 @@ public sealed class ClientTests
         b.CopyTo(result, a.Length);
         return result;
     }
-
-
 }

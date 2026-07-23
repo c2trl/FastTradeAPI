@@ -9,16 +9,15 @@ namespace MarketDataFeed.SoupBinTCP;
 
 /// <summary>
 /// NATS JetStream publisher with integrated ITCH message processing.
-/// Reads PacketSlice from an internal bounded channel, resolves NATS subject
-/// from the ITCH message type byte, publishes, then disposes the slice.
-/// Unknown types are logged and dropped.
+/// Reads BufferRental batches from an internal unbounded channel, iterates views,
+/// resolves NATS subject from the ITCH message type byte, publishes, then releases
+/// the batch. Unknown types are logged and dropped.
 /// Uses its own background task for message processing and a separate
 /// background task for ack tracking — keeps the hot path non-blocking.
 /// </summary>
-internal sealed class NatsPublisher : IAsyncDisposable
+internal sealed class NatsPublisher : IMessageSink
 {
-    private readonly NatsConnection _connection;
-    private readonly NatsJSContext _js;
+    private readonly INatsJSContext _js;
     private readonly Options _options;
     private readonly ItchSubjects _subjects;
     private readonly ILogger<NatsPublisher> _logger;
@@ -30,13 +29,15 @@ internal sealed class NatsPublisher : IAsyncDisposable
         {
             SingleReader = true,
             SingleWriter = false,
-            AllowSynchronousContinuations = true,
+            // false: ack-loop continuations must run on the pool, never inline
+            // on the publish thread — hot path stays non-blocking.
+            AllowSynchronousContinuations = false,
             FullMode = BoundedChannelFullMode.Wait
         });
     private Task _processFutureTask = Task.CompletedTask;
 
-    // Message channel: inbound PacketSlices from the TCP reader
-    private readonly Channel<PacketSlice> _msgChannel = Channel.CreateUnbounded<PacketSlice>(
+    // Message channel: inbound BufferRental batches from the TCP reader
+    private readonly Channel<BufferRental> _msgChannel = Channel.CreateUnbounded<BufferRental>(
         new UnboundedChannelOptions
         {
             SingleReader = true,
@@ -44,15 +45,34 @@ internal sealed class NatsPublisher : IAsyncDisposable
         });
     private Task _processMsgTask = Task.CompletedTask;
 
-    /// <summary>Channel writer for producers (ConnectManager/Client) to enqueue PacketSlices.</summary>
-    public ChannelWriter<PacketSlice> Writer => _msgChannel.Writer;
+    /// <summary>Enqueue a batch onto the internal message channel. False after shutdown.</summary>
+    public bool TryWrite(BufferRental batch) => _msgChannel.Writer.TryWrite(batch);
 
-    public NatsPublisher(Options options, ItchSubjects subjects, ILogger<NatsPublisher> logger, CancellationToken ct)
+    /// <summary>
+    /// Production: creates NatsJSContext from NatsConnection.
+    /// JIT sees <c>new NatsJSContext(connection)</c> → guarded devirtualization at Tier 1,
+    /// no need to wait for TieredPGO.
+    /// </summary>
+    public NatsPublisher(INatsConnection connection, Options options,
+        ILogger<NatsPublisher> logger, CancellationToken ct)
     {
+        _js = new NatsJSContext(connection);
         _options = options;
-        _connection = new NatsConnection(new NatsOpts { Url = options.NatsUrl });
-        _js = new NatsJSContext(_connection);
-        _subjects = subjects;
+        _subjects = new ItchSubjects(options.NatsStream);
+        _logger = logger;
+        _processFutureTask = ProcessFutureAsync(ct);
+        _processMsgTask = ProcessMessagesAsync(ct);
+    }
+
+    /// <summary>
+    /// Injectable constructor for testing. Pass a mock <see cref="INatsJSContext"/>.
+    /// </summary>
+    public NatsPublisher(INatsJSContext js, Options options,
+        ILogger<NatsPublisher> logger, CancellationToken ct)
+    {
+        _js = js;
+        _options = options;
+        _subjects = new ItchSubjects(options.NatsStream);
         _logger = logger;
         _processFutureTask = ProcessFutureAsync(ct);
         _processMsgTask = ProcessMessagesAsync(ct);
@@ -60,43 +80,63 @@ internal sealed class NatsPublisher : IAsyncDisposable
 
 
     /// <summary>
-    /// Background: read PacketSlice from msg channel, extract ITCH type byte,
-    /// resolve subject, publish via JetStream, then dispose the slice.
-    /// Unknown types are logged and dropped.
+    /// Background: read BufferRental batch from msg channel, iterate views,
+    /// resolve NATS subject, publish, then release the batch.
     /// </summary>
     private async Task ProcessMessagesAsync(CancellationToken ct)
     {
         var reader = _msgChannel.Reader;
+        var futureWriter = _channel.Writer;
         try
         {
             while (await reader.WaitToReadAsync(ct).ConfigureAwait(false))
             {
-                while (reader.TryRead(out var slice))
+                while (reader.TryRead(out var batch))
                 {
                     try
                     {
-                        var payload = slice.Payload;
-                        if (payload.Length == 0) continue;
-
-                        var msgType = payload.Span[0];
-                        var subject = _subjects.Resolve(msgType);
-
-                        if (subject is null)
+                        // Hoisted per batch: direct array indexing for the type byte
+                        // beats Memory.Span's per-call type check. Safe to hold across
+                        // awaits — Return() runs only in the finally below.
+                        var buf = batch._buffer!;
+                        var count = batch.ViewCount;
+                        for (int i = 0; i < count; i++)
                         {
-                            _logger.LogWarning("Unknown ITCH msg type: {Type}", (char)msgType);
-                            continue;
-                        }
+                            var v = batch.Views[i];
+                            var type = buf[v.Offset];
+                            var subject = _subjects.Resolve(type);
 
-                        var future = await _js.PublishConcurrentAsync(subject, payload).ConfigureAwait(false);
-                        await _channel.Writer.WriteAsync(future, ct).ConfigureAwait(false);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogWarning(ex, "Publish failed");
+                            if (subject is null)
+                            {
+                                _logger.LogWarning("Unknown ITCH msg type: {Type}", (char)type);
+                                continue;
+                            }
+
+                            // Catch per view, not per batch: one failed publish must not
+                            // silently drop the rest of the batch's messages.
+                            // PublishConcurrentAsync copies payload into the NATS send buffer
+                            // before its await completes, so batch.Return() below cannot
+                            // recycle memory NATS still reads.
+                            try
+                            {
+                                var future = await _js
+                                    .PublishConcurrentAsync(subject, buf.AsMemory(v.Offset, v.Length))
+                                    .ConfigureAwait(false);
+                                await futureWriter.WriteAsync(future, ct).ConfigureAwait(false);
+                            }
+                            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                            {
+                                throw;
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogWarning(ex, "Publish failed for {Subject}, message dropped", subject);
+                            }
+                        }
                     }
                     finally
                     {
-                        slice.Dispose();
+                        batch.Return();
                     }
                 }
             }
@@ -109,8 +149,8 @@ internal sealed class NatsPublisher : IAsyncDisposable
         finally
         {
             // Drain remaining
-            while (_msgChannel.Reader.TryRead(out var slice))
-                slice.Dispose();
+            while (_msgChannel.Reader.TryRead(out var batch))
+                batch.Return();
         }
     }
 
@@ -153,7 +193,7 @@ internal sealed class NatsPublisher : IAsyncDisposable
     /// Called after a successful TCP connect (before login) to ensure
     /// a fresh stream for the new session.
     /// </summary>
-    public async Task PurgeStreamAsync()
+    public async ValueTask ResetAsync()
     {
         try
         {
@@ -172,7 +212,7 @@ internal sealed class NatsPublisher : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "Failed to setup stream {Stream}", _options.NatsStream);
+            _logger.LogWarning(ex, "Failed to setup stream {Stream}", _options.NatsStream);
         }
     }
 
@@ -184,6 +224,5 @@ internal sealed class NatsPublisher : IAsyncDisposable
         _msgChannel.Writer.TryComplete();
         await _processFutureTask;
         await _processMsgTask;
-        await _connection.DisposeAsync();
     }
 }

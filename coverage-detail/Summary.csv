@@ -1,0 +1,24 @@
+Summary
+Generated on:;19-Jun-26 - 11:59:12 AM
+Parser:;Cobertura
+Assemblies:;1
+Classes:;10
+Files:;9
+Line coverage:;41.2%
+Covered lines:;213
+Uncovered lines:;303
+Coverable lines:;516
+Total lines:;873
+
+MarketDataFeed;41.2%
+
+MarketDataFeed.Program;0%
+MarketDataFeed.SoupBinTCP.BufferRental;100%
+MarketDataFeed.SoupBinTCP.Client;16%
+MarketDataFeed.SoupBinTCP.ConnectManager;66.2%
+MarketDataFeed.SoupBinTCP.ItchSubjects;100%
+MarketDataFeed.SoupBinTCP.NatsPublisher;0%
+MarketDataFeed.SoupBinTCP.Options;100%
+MarketDataFeed.SoupBinTCP.PacketSlice;100%
+MarketDataFeed.SoupBinTCP.SoupBinTcpEndpoint;100%
+MarketDataFeed.Worker;0%

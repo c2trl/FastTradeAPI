@@ -18,7 +18,9 @@ public sealed class Options
     public required int SocketBufferSize { get; init; }
     public required int PacketBufferSize { get; init; }
     public required string NatsStorageType { get; init; }
-    public required int NatsReplicas { get; init; } 
+    public required int NatsReplicas { get; init; }
+    public required int FanOutPort { get; init; }
+    public required string FanOutBind { get; init; }
 
     public static Options FromEnv()
     {
@@ -46,7 +48,9 @@ public sealed class Options
             SocketBufferSize = ParseInt("SOCKET_BUFFER_SIZE", 4 * 1024 * 1024),  // 4MB buffer for OS socket recv
             PacketBufferSize = ParseInt("PACKET_BUFFER_SIZE", 65536),  // 64KB buffer for packet processing
             NatsStorageType = Environment.GetEnvironmentVariable("NATS_STORAGE_TYPE") ?? "Memory",
-            NatsReplicas = ParseInt("NATS_REPLICAS", 1)
+            NatsReplicas = ParseInt("NATS_REPLICAS", 1),
+            FanOutPort = ParseInt("FANOUT_PORT", 0),  // 0 = fan-out disabled
+            FanOutBind = Environment.GetEnvironmentVariable("FANOUT_BIND") ?? "0.0.0.0"
         };
 
         opts.GlimpseEndpoints.AddRange(ParseEndpoints(Environment.GetEnvironmentVariable("GLIMPSE_ENDPOINTS")));

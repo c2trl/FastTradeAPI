@@ -5,6 +5,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>dotnet-MarketDataFeed-746927b9-0e9d-4bba-9329-e78550279f1c</UserSecretsId>
+    <!-- Latency-first GC: server GC with background gen2, DATAS off —
+         DATAS (default on since .NET 9) shrinks heap budgets adaptively,
+         trading GC frequency for memory. Wrong trade for this feed. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <GarbageCollectionAdaptationMode>0</GarbageCollectionAdaptationMode>
   </PropertyGroup>
 
   <ItemGroup>

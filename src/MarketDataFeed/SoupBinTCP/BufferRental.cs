@@ -1,79 +1,149 @@
 using System.Buffers;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace MarketDataFeed.SoupBinTCP;
 
 /// <summary>
-/// BufferRental with pure Interlocked pattern.
-/// RefCount starts at 1 (producer lease). Producer calls Dispose() to drop lease.
-/// Consumer's PacketSlice.Dispose() drops slice ref.
-/// Whoever brings RefCount to 0 calls Return(). No volatile, no MemoryBarrier.
+/// Pooled receive buffer with inline view list. Ownership is explicit:
+/// producer owns buffer during parse; Seal() + sink TryWrite hands it off;
+/// final consumer calls Return().
 /// </summary>
-internal sealed class BufferRental : IDisposable
+internal sealed class BufferRental
 {
-    internal byte[]? Buffer;
-    private int _refCount;
+    private static readonly ConcurrentQueue<BufferRental> Pool = new();
+
+    internal byte[]? _buffer;
+    private PacketView[] _views;
+    private int _viewCount;
+    private bool _sealed;
+    private int _returned;
     public int Length;
-    
+
+    /// <summary>Sequence number of Views[0]. Set by producer at first AppendView.</summary>
+    public uint FirstSeq;
+
+    /// <summary>
+    /// Number of leading views whose sequence numbers run contiguously from FirstSeq.
+    /// -1 means all views are sequenced.
+    /// </summary>
+    public int SequencedViews = -1;
+
     public Memory<byte> RemainMemory
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => Buffer!.AsMemory(Length);
+        get => _buffer!.AsMemory(Length);
     }
 
-    /// <summary>Read-only view of current data (0..Length). For parsing.</summary>
     public ReadOnlyMemory<byte> ReadOnlyMemory
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => Buffer!.AsMemory(0, Length);
+        get => _buffer!.AsMemory(0, Length);
     }
 
-    /// <summary>Writable space after current data (Length..end). For ReceiveAsync target.</summary>
+    public int ViewCount => _viewCount;
+
+    public ReadOnlySpan<PacketView> Views => _views.AsSpan(0, _viewCount);
+
     public BufferRental(int bufferSize = 65536)
     {
-        _refCount = 1; // producer lease
-        Length = 0;
-        Buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bufferSize, 65536);
+        _buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
+        _views = ArrayPool<PacketView>.Shared.Rent(512);
     }
 
-    /// <summary>For testing/benchmark: wrap existing buffer with given initial ref count.</summary>
-    internal BufferRental(byte[] buffer, int refCount)
+    internal BufferRental(byte[] buffer)
     {
-        _refCount = refCount;
-        Length = 0;
-        Buffer = buffer;
+        _buffer = buffer;
+        _views = ArrayPool<PacketView>.Shared.Rent(512);
+    }
+
+    internal static BufferRental Rent(int bufferSize)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bufferSize, 65536);
+        if (!Pool.TryDequeue(out var rental))
+            return new BufferRental(bufferSize);
+
+        rental._returned = 0;
+        if (rental._buffer is null || rental._buffer.Length < bufferSize)
+        {
+            if (rental._buffer is not null)
+                ArrayPool<byte>.Shared.Return(rental._buffer);
+            rental._buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
+        }
+
+        rental.Length = 0;
+        rental.FirstSeq = 0;
+        rental.SequencedViews = -1;
+        rental._viewCount = 0;
+        rental._sealed = false;
+        return rental;
     }
 
     public void CopyLeftover(ReadOnlySpan<byte> leftover)
     {
-        if (Buffer is null) return; // already returned to pool — no-op
-        leftover.CopyTo(Buffer);
+        if (_buffer is null) return;
+        leftover.CopyTo(_buffer);
         Length = leftover.Length;
     }
 
-    /// <summary>Atomically increment ref count for a new slice owner.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AddRef() => Interlocked.Increment(ref _refCount);
-
-    /// <summary>
-    /// Return buffer to pool via Interlocked.Exchange. Idempotent.
-    /// Called by whoever brings RefCount to 0.
-    /// </summary>
-    public void Return()
+    public void AppendView(int offset, int length)
     {
-        var b = Interlocked.Exchange(ref Buffer, null);
-        if (b != null)
-            ArrayPool<byte>.Shared.Return(b);
+        Debug.Assert(!_sealed, "AppendView after Seal — producer touched buffer after handoff");
+        if ((uint)(offset | length) > ushort.MaxValue)
+            ThrowViewOutOfRange(offset, length);
+
+        var views = _views;
+        var count = _viewCount;
+        if ((uint)count < (uint)views.Length)
+        {
+            views[count] = new PacketView((ushort)offset, (ushort)length);
+            _viewCount = count + 1;
+            return;
+        }
+
+        GrowAndAppend((ushort)offset, (ushort)length);
     }
 
-    /// <summary>
-    /// Drop producer lease. If all slices already consumed, return buffer.
-    /// Called via using(var rental) at end of TCP read scope.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Dispose()
+    [DoesNotReturn]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowViewOutOfRange(int offset, int length) =>
+        throw new ArgumentOutOfRangeException(nameof(offset),
+            $"View exceeds ushort range (offset={offset}, length={length}); backing buffer must not exceed 64KB");
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void GrowAndAppend(ushort offset, ushort length)
     {
-        if (Interlocked.Decrement(ref _refCount) <= 0)
-            Return();
+        var larger = ArrayPool<PacketView>.Shared.Rent(_views.Length * 2);
+        _views.AsSpan(0, _viewCount).CopyTo(larger);
+        ArrayPool<PacketView>.Shared.Return(_views);
+        _views = larger;
+        _views[_viewCount++] = new PacketView(offset, length);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Seal() => _sealed = true;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ReadOnlyMemory<byte> GetViewPayload(int index)
+    {
+        var view = _views[index];
+        return _buffer!.AsMemory(view.Offset, view.Length);
+    }
+
+    /// <summary>Return this rental, including its byte and view arrays, to its pool.</summary>
+    public void Return()
+    {
+        if (Interlocked.Exchange(ref _returned, 1) != 0) return;
+
+        Length = 0;
+        FirstSeq = 0;
+        SequencedViews = -1;
+        _viewCount = 0;
+        _sealed = false;
+        Pool.Enqueue(this);
     }
 }

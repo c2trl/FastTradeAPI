@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MarketDataFeed")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9a4b34578fc9e1983cef36567cead562176fbdc7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9643f94004918de5f8a41926f0f19d5adfe6ff63")]
 [assembly: System.Reflection.AssemblyProductAttribute("MarketDataFeed")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MarketDataFeed")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

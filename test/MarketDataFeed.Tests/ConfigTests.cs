@@ -24,7 +24,7 @@ public sealed class ConfigTests : IDisposable
         "GLIMPSE_ENDPOINTS", "GLIMPSE_USER", "GLIMPSE_PASS",
         "MDF_ENDPOINTS", "MDF_USER", "MDF_PASS",
         "NATS_URL", "NATS_STREAM", "RECONNECT_DELAY_MS", "SOCKET_BUFFER_SIZE",
-        "NATS_STORAGE_TYPE", "NATS_REPLICAS",
+        "NATS_STORAGE_TYPE", "NATS_REPLICAS", "FANOUT_PORT", "FANOUT_BIND",
     ];
 
     [Fact]
@@ -42,6 +42,8 @@ public sealed class ConfigTests : IDisposable
         SetEnv("SOCKET_BUFFER_SIZE", "131072");
         SetEnv("NATS_STORAGE_TYPE", "File");
         SetEnv("NATS_REPLICAS", "3");
+        SetEnv("FANOUT_PORT", "7000");
+        SetEnv("FANOUT_BIND", "127.0.0.1");
 
         var opts = Options.FromEnv();
 
@@ -63,6 +65,8 @@ public sealed class ConfigTests : IDisposable
         opts.SocketBufferSize.Should().Be(131072);
         opts.NatsStorageType.Should().Be("File");
         opts.NatsReplicas.Should().Be(3);
+        opts.FanOutPort.Should().Be(7000);
+        opts.FanOutBind.Should().Be("127.0.0.1");
     }
 
     [Fact]
@@ -81,6 +85,8 @@ public sealed class ConfigTests : IDisposable
         opts.PacketBufferSize.Should().Be(65536);
         opts.NatsStorageType.Should().Be("Memory");
         opts.NatsReplicas.Should().Be(1);
+        opts.FanOutPort.Should().Be(0);
+        opts.FanOutBind.Should().Be("0.0.0.0");
     }
 
     [Fact]

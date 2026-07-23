@@ -1,5 +1,4 @@
 using System.Threading;
-using System.Threading.Channels;
 using FluentAssertions;
 using MarketDataFeed.SoupBinTCP;
 namespace MarketDataFeed.Tests;
@@ -19,10 +18,10 @@ public sealed class ConnectManagerTests
         /// <summary>If true, MdfDr fails with login rejected ('J') instead of socket error.</summary>
         public bool MdfDrRejectsLogin { get; set; }
 
-        public TestConnectManager(Options options, ChannelWriter<PacketSlice> writer)
-            : base(options, writer) { }
+        public TestConnectManager(Options options)
+            : base(options, new NoopSink()) { }
 
-        protected override Task<(bool ok, long seq)> TryConnect(
+        protected override Task<(bool ok, long seq)> Connect(
             SoupBinTcpEndpoint ep, string user, string pass,
             long startSeq, CancellationToken ct)
         {
@@ -64,6 +63,8 @@ public sealed class ConnectManagerTests
             ReconnectDelayMs = delayMs,
             NatsStorageType = "File",
             NatsReplicas = 1,
+            FanOutPort = 0,
+            FanOutBind = "0.0.0.0",
             GlimpseUser = "u",
             GlimpsePass = "p",
             MdfUser = "u",
@@ -76,16 +77,8 @@ public sealed class ConnectManagerTests
         return opts;
     }
 
-    private static (ChannelWriter<PacketSlice> Writer, CancellationTokenSource Cts) CreateChannelAndCts()
-    {
-        var channel = Channel.CreateBounded<PacketSlice>(new BoundedChannelOptions(1000)
-        {
-            FullMode = BoundedChannelFullMode.Wait,
-            SingleReader = true,
-            SingleWriter = true
-        });
-        return (channel.Writer, new CancellationTokenSource(TimeSpan.FromSeconds(5)));
-    }
+    private static CancellationTokenSource CreateCts() =>
+        new(TimeSpan.FromSeconds(5));
 
     // --- Happy path ---
 
@@ -93,8 +86,8 @@ public sealed class ConnectManagerTests
     public async Task GlimpseMainOk_MdfMainOk_Returns()
     {
         var opts = MakeOptions();
-        var (writer, cts) = CreateChannelAndCts();
-        var cm = new TestConnectManager(opts, writer);
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts);
 
         await cm.RunAsync(cts.Token);
 
@@ -109,8 +102,8 @@ public sealed class ConnectManagerTests
     public async Task GlimpseMainFails_GlimpseDrOk_MdfMainOk()
     {
         var opts = MakeOptions();
-        var (writer, cts) = CreateChannelAndCts();
-        var cm = new TestConnectManager(opts, writer)
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts)
         {
             GlimpseFailFilter = i => i == 0 // only first attempt fails
         };
@@ -127,8 +120,8 @@ public sealed class ConnectManagerTests
     public async Task BothGlimpseFail_DelayThenGlimpseOk_MdfOk()
     {
         var opts = MakeOptions(delayMs: 1);
-        var (writer, cts) = CreateChannelAndCts();
-        var cm = new TestConnectManager(opts, writer)
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts)
         {
             GlimpseFailFilter = i => i < 2, // first 2 glimpses fail (main+dr)
             GlimpseSeq = 200
@@ -150,8 +143,8 @@ public sealed class ConnectManagerTests
     public async Task MdfMainFails_MdfDrOk_Returns()
     {
         var opts = MakeOptions();
-        var (writer, cts) = CreateChannelAndCts();
-        var cm = new TestConnectManager(opts, writer)
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts)
         {
             MdfFailFilter = i => i == 0 // only first MDF attempt fails (main)
         };
@@ -168,8 +161,8 @@ public sealed class ConnectManagerTests
     public async Task MdfMainFails_MdfDrFailsSocket_GlimpseRetry()
     {
         var opts = MakeOptions();
-        var (writer, cts) = CreateChannelAndCts();
-        var cm = new TestConnectManager(opts, writer)
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts)
         {
             // Fail first 2 MDF calls (main+dr on first cycle), succeed on 3rd
             MdfFailFilter = i => i < 2,
@@ -192,8 +185,8 @@ public sealed class ConnectManagerTests
     public async Task MdfMainFails_MdfDrRejectsLogin_SeqResetToZero_GlimpseRetry()
     {
         var opts = MakeOptions();
-        var (writer, cts) = CreateChannelAndCts();
-        var cm = new TestConnectManager(opts, writer)
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts)
         {
             MdfFailFilter = i => i == 0, // MDF[0] fails (socket), MDF[1] fails via MdfDrRejectsLogin
             MdfDrRejectsLogin = true,
@@ -218,8 +211,8 @@ public sealed class ConnectManagerTests
     public async Task SingleGlimpseEndpoint_NoDr_RetriesOnFail()
     {
         var opts = MakeOptions(glimpseCount: 1, mdfCount: 1, delayMs: 1);
-        var (writer, cts) = CreateChannelAndCts();
-        var cm = new TestConnectManager(opts, writer)
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts)
         {
             GlimpseFailFilter = i => i == 0, // first fail, second succeed
         };
@@ -237,8 +230,8 @@ public sealed class ConnectManagerTests
     public async Task SingleMdfEndpoint_NoDr_FallbackToGlimpse()
     {
         var opts = MakeOptions(glimpseCount: 1, mdfCount: 1);
-        var (writer, cts) = CreateChannelAndCts();
-        var cm = new TestConnectManager(opts, writer)
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts)
         {
             // Fail first MDF call, succeed on 2nd (after re-glimpse)
             MdfFailFilter = i => i == 0,
@@ -255,12 +248,29 @@ public sealed class ConnectManagerTests
     }
 
     [Fact]
+    public async Task GlimpseSeqOne_RetriesGlimpseWithoutMdf()
+    {
+        var opts = MakeOptions(glimpseCount: 1, mdfCount: 1);
+        var cts = CreateCts();
+        var cm = new TestConnectManager(opts)
+        {
+            GlimpseSeq = 1
+        };
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
+        timeout.CancelAfter(TimeSpan.FromMilliseconds(200));
+
+        await cm.RunAsync(timeout.Token);
+
+        cm.Attempts.Should().HaveCountGreaterThan(1);
+        cm.Attempts.All(a => a.Type == "Glimpse").Should().BeTrue();
+    }
+
+    [Fact]
     public void EmptyGlimpseEndpoints_Throws()
     {
         var opts = MakeOptions(glimpseCount: 0, mdfCount: 1);
-        var (writer, _) = CreateChannelAndCts();
-
-        var act = () => new TestConnectManager(opts, writer);
+        var act = () => new TestConnectManager(opts);
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("No Glimpse endpoints configured");
     }
@@ -269,9 +279,7 @@ public sealed class ConnectManagerTests
     public void EmptyMdfEndpoints_Throws()
     {
         var opts = MakeOptions(glimpseCount: 1, mdfCount: 0);
-        var (writer, _) = CreateChannelAndCts();
-
-        var act = () => new TestConnectManager(opts, writer);
+        var act = () => new TestConnectManager(opts);
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("No MDF endpoints configured");
     }

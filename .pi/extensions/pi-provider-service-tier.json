@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "entries": {
+    "devpass/gpt-5.6-luna": {
+      "active": true,
+      "serviceTier": "flex"
+    }
+  }
+}

@@ -52,7 +52,7 @@ public class BufferStrategyBench
         {
             // Rent buffer, copy leftover
             var buf = ArrayPool<byte>.Shared.Rent(SocketBufSize);
-            if (leftoverLen > 0)
+            if (leftoverBuf is not null)
             {
                 leftoverBuf.AsSpan(0, leftoverLen).CopyTo(buf.AsSpan(0, leftoverLen));
                 ArrayPool<byte>.Shared.Return(leftoverBuf);

@@ -1,4 +1,6 @@
+using MarketDataFeed.FanOut;
 using MarketDataFeed.SoupBinTCP;
+using NATS.Client.Core;
 
 namespace MarketDataFeed;
 
@@ -23,15 +25,26 @@ public class Worker : BackgroundService
     {
         _logger.LogInformation("Starting SET Itch client");
 
-        var subjects = new ItchSubjects(_options.NatsStream);
-        var natsPublisher = new NatsPublisher(_options, subjects,
+        var natsConnection = new NatsConnection(new NatsOpts { Url = _options.NatsUrl });
+        var natsPublisher = new NatsPublisher(natsConnection, _options,
             _loggerFactory.CreateLogger<NatsPublisher>(), stoppingToken);
+
+        IMessageSink sink = natsPublisher;
+        var fanOutTask = Task.CompletedTask;
+        if (_options.FanOutPort > 0)
+        {
+            // Chain: Client → store (copies frames for fan-out) → NATS publisher.
+            var store = new MessageStore(logger: _loggerFactory.CreateLogger<MessageStore>(),
+                next: natsPublisher);
+            sink = store;
+            fanOutTask = new FanOutServer(store, _options,
+                _loggerFactory.CreateLogger<FanOutServer>()).RunAsync(stoppingToken);
+        }
 
         try
         {
-            var connectMgr = new ConnectManager(_options, natsPublisher.Writer,
-                _loggerFactory.CreateLogger<ConnectManager>(), _loggerFactory.CreateLogger<Client>(),
-                natsPublisher);
+            var connectMgr = new ConnectManager(_options, sink,
+                _loggerFactory.CreateLogger<ConnectManager>(), _loggerFactory.CreateLogger<Client>());
             await connectMgr.RunAsync(stoppingToken);
         }
         catch (OperationCanceledException) { }
@@ -42,5 +55,7 @@ public class Worker : BackgroundService
 
         _logger.LogInformation("Worker shutting down");
         await natsPublisher.DisposeAsync();
+        await natsConnection.DisposeAsync();
+        await fanOutTask;
     }
 }

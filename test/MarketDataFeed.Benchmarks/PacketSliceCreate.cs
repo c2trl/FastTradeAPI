@@ -1,4 +1,3 @@
-using System.Buffers;
 using BenchmarkDotNet.Attributes;
 using MarketDataFeed.SoupBinTCP;
 
@@ -7,15 +6,12 @@ namespace MarketDataFeed.Benchmarks;
 [MemoryDiagnoser]
 public class PacketSliceCreate
 {
-    private byte[] _buffer = null!;
     private BufferRental _rental = null!;
-    private PacketSlice _slice;
 
     [GlobalSetup]
     public void Setup()
     {
-        _buffer = ArrayPool<byte>.Shared.Rent(65536);
-        _rental = new BufferRental(_buffer, 1);
+        _rental = new BufferRental();
     }
 
     [GlobalCleanup]
@@ -25,9 +21,8 @@ public class PacketSliceCreate
     }
 
     [Benchmark]
-    public void CreateSlice()
+    public void AppendView()
     {
-        _rental.AddRef();
-        _slice = new PacketSlice(_rental, _rental.Buffer.AsMemory(4, 200));
+        _rental.AppendView(4, 200);
     }
 }

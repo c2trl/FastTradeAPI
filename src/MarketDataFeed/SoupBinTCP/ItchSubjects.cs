@@ -2,100 +2,51 @@ namespace MarketDataFeed.SoupBinTCP;
 
 /// <summary>
 /// Pre-computed NATS subjects per ITCH message type. Zero alloc in hot path.
-/// Lookup via switch compiles to jump table — faster than Dictionary for 19 entries.
+/// Lookup is a dense string?[256] indexed by the type byte: single load, JIT elides the
+/// bounds check (byte index, length 256). ~3x faster than a switch jump table for these
+/// sparse, wide-ranging type bytes (benchmarked: ItchSubjectResolveBench).
 /// All types from SET CONNECT ITCH Spec v1.10.
 /// </summary>
 internal sealed class ItchSubjects
 {
-    // Time Messages
-    public readonly string Seconds;             // 'T'
-
-    // Reference Data Messages
-    public readonly string OrderBookDirectory;  // 'R'
-    public readonly string ExchangeDirectory;   // 'e'
-    public readonly string MarketDirectory;     // 'm'
-    public readonly string ComboLegDirectory;   // 'M'
-    public readonly string TickSizeTable;       // 'L'
-    public readonly string PriceLimit;          // 'k'
-
-    // Event and State Change Messages
-    public readonly string SystemEvent;         // 'S'
-    public readonly string OrderBookState;      // 'O'
-    public readonly string HaltInfo;            // 'l'
-
-    // Price Messages
-    public readonly string MarketByPrice;       // 'b'
-    public readonly string EquilibriumPrice;    // 'Z'
-    public readonly string TradeTicker;         // 'i'
-    public readonly string TradeStatistics;     // 'I'
-    public readonly string Inav;                // 'f'
-    public readonly string IndexPrice;          // 'J'
-    public readonly string MarketStatistic;     // 'g'
-    public readonly string ReferencePrice;      // 'Q'
-    public readonly string OpenInterest;        // 'h'
-
-    // Glimpse
-    public readonly string EndOfSnapshot;       // 'G'
-
-    public readonly string Unknown;
+    private readonly string?[] _table = new string?[256];
 
     public ItchSubjects(string stream)
     {
-        Seconds           = $"{stream}.T";
-        OrderBookDirectory = $"{stream}.R";
-        ExchangeDirectory   = $"{stream}.e";
-        MarketDirectory     = $"{stream}.m";
-        ComboLegDirectory   = $"{stream}.M";
-        TickSizeTable       = $"{stream}.L";
-        PriceLimit          = $"{stream}.k";
-        SystemEvent         = $"{stream}.S";
-        OrderBookState      = $"{stream}.O";
-        HaltInfo            = $"{stream}.l";
-        MarketByPrice       = $"{stream}.b";
-        EquilibriumPrice    = $"{stream}.Z";
-        TradeTicker         = $"{stream}.i";
-        TradeStatistics     = $"{stream}.I";
-        Inav                = $"{stream}.f";
-        IndexPrice          = $"{stream}.J";
-        MarketStatistic     = $"{stream}.g";
-        ReferencePrice      = $"{stream}.Q";
-        OpenInterest        = $"{stream}.h";
-        EndOfSnapshot       = $"{stream}.G";
-        Unknown             = $"{stream}.UNKNOWN";
+        // Time Messages
+        _table['T'] = $"{stream}.T";   // Seconds
+
+        // Reference Data Messages
+        _table['R'] = $"{stream}.R";   // OrderBookDirectory
+        _table['e'] = $"{stream}.e";   // ExchangeDirectory
+        _table['m'] = $"{stream}.m";   // MarketDirectory
+        _table['M'] = $"{stream}.M";   // ComboLegDirectory
+        _table['L'] = $"{stream}.L";   // TickSizeTable
+        _table['k'] = $"{stream}.k";   // PriceLimit
+
+        // Event and State Change Messages
+        _table['S'] = $"{stream}.S";   // SystemEvent
+        _table['O'] = $"{stream}.O";   // OrderBookState
+        _table['l'] = $"{stream}.l";   // HaltInfo
+
+        // Price Messages
+        _table['b'] = $"{stream}.b";   // MarketByPrice
+        _table['Z'] = $"{stream}.Z";   // EquilibriumPrice
+        _table['i'] = $"{stream}.i";   // TradeTicker
+        _table['I'] = $"{stream}.I";   // TradeStatistics
+        _table['f'] = $"{stream}.f";   // Inav
+        _table['J'] = $"{stream}.J";   // IndexPrice
+        _table['g'] = $"{stream}.g";   // MarketStatistic
+        _table['Q'] = $"{stream}.Q";   // ReferencePrice
+        _table['h'] = $"{stream}.h";   // OpenInterest
+
+        // Glimpse
+        _table['G'] = $"{stream}.G";   // EndOfSnapshot
     }
 
     /// <summary>
     /// Resolve subject for an ITCH message type byte. Returns null for unknown types.
-    /// Switch on byte — JIT compiles to jump table, zero alloc, no bounds check.
+    /// Single array load; bounds check elided (byte index into length-256 table).
     /// </summary>
-    public string? Resolve(byte msgType) => msgType switch
-    {
-        // Time
-        (byte)'T' => Seconds,
-        // Reference Data
-        (byte)'R' => OrderBookDirectory,
-        (byte)'e' => ExchangeDirectory,
-        (byte)'m' => MarketDirectory,
-        (byte)'M' => ComboLegDirectory,
-        (byte)'L' => TickSizeTable,
-        (byte)'k' => PriceLimit,
-        // Event and State
-        (byte)'S' => SystemEvent,
-        (byte)'O' => OrderBookState,
-        (byte)'l' => HaltInfo,
-        // Price
-        (byte)'b' => MarketByPrice,
-        (byte)'Z' => EquilibriumPrice,
-        (byte)'i' => TradeTicker,
-        (byte)'I' => TradeStatistics,
-        (byte)'f' => Inav,
-        (byte)'J' => IndexPrice,
-        (byte)'g' => MarketStatistic,
-        (byte)'Q' => ReferencePrice,
-        (byte)'h' => OpenInterest,
-        // Glimpse
-        (byte)'G' => EndOfSnapshot,
-        // Unknown
-        _         => null,
-    };
+    public string? Resolve(byte msgType) => _table[msgType];
 }

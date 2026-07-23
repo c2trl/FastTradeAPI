@@ -6,40 +6,6 @@ namespace MarketDataFeed.Tests;
 public sealed class ItchSubjectsTests
 {
     [Fact]
-    public void PrecomputesAll19Types()
-    {
-        var s = new ItchSubjects("itch");
-
-        // Time
-        s.Seconds.Should().Be("itch.T");
-        // Reference Data
-        s.OrderBookDirectory.Should().Be("itch.R");
-        s.ExchangeDirectory.Should().Be("itch.e");
-        s.MarketDirectory.Should().Be("itch.m");
-        s.ComboLegDirectory.Should().Be("itch.M");
-        s.TickSizeTable.Should().Be("itch.L");
-        s.PriceLimit.Should().Be("itch.k");
-        // Event and State
-        s.SystemEvent.Should().Be("itch.S");
-        s.OrderBookState.Should().Be("itch.O");
-        s.HaltInfo.Should().Be("itch.l");
-        // Price
-        s.MarketByPrice.Should().Be("itch.b");
-        s.EquilibriumPrice.Should().Be("itch.Z");
-        s.TradeTicker.Should().Be("itch.i");
-        s.TradeStatistics.Should().Be("itch.I");
-        s.Inav.Should().Be("itch.f");
-        s.IndexPrice.Should().Be("itch.J");
-        s.MarketStatistic.Should().Be("itch.g");
-        s.ReferencePrice.Should().Be("itch.Q");
-        s.OpenInterest.Should().Be("itch.h");
-        // Glimpse
-        s.EndOfSnapshot.Should().Be("itch.G");
-        // Unknown
-        s.Unknown.Should().Be("itch.UNKNOWN");
-    }
-
-    [Fact]
     public void Resolve_ReturnsCorrectSubject_ForAllTypes()
     {
         var s = new ItchSubjects("test");
